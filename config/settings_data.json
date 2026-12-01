@@ -199,6 +199,16 @@
         "type": "shopify://apps/zigpoll-customer-surveys/blocks/zigpoll-embed/019a552e-a887-7983-9977-f95313668ab3",
         "disabled": false,
         "settings": {}
+      },
+      "1967102994182284862": {
+        "type": "shopify://apps/paypal-pay-later-messaging/blocks/messaging/7f4cb7b9-066b-479a-a35c-56c0fddabee5",
+        "disabled": false,
+        "settings": {
+          "advanced_settings": true,
+          "product_locator": ".vant-pdp__price",
+          "cart_locator": "",
+          "cart_drawer_locator": ""
+        }
       }
     },
     "color_palette": {
