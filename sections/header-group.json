@@ -129,9 +129,9 @@
     "vant_bf_bar": {
       "type": "vant-bf-bar",
       "settings": {
-        "label": "Black Friday",
-        "message": "15% off everything with code BLACKFRIDAY15",
-        "message_secondary": "20% off orders over £2,500 with BLACKFRIDAY20",
+        "label": "Cyber Week",
+        "message": "20% off everything with code CYBERWEEK20",
+        "message_secondary": "25% off orders over £2,500 with CYBERWEEK25",
         "link_label": "Shop the sale",
         "link": "shopify://collections/panels",
         "background_color": "#000000",

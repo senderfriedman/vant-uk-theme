@@ -10,7 +10,7 @@
 {% enddoc %}
 {%- if settings.vant_bf_on and settings.vant_bf_note != blank -%}
   <div class="vant-bf-band{% if position == 'top' %} vant-bf-band--top{% endif %}">
-    <span class="vant-bf-band__label">Black Friday</span>
+    <span class="vant-bf-band__label">{{ settings.vant_bf_label | default: 'Black Friday' }}</span>
     <span class="vant-bf-band__text">{{ settings.vant_bf_note }}</span>
     {%- if link_url != blank -%}
       <a class="vant-bf-band__link" href="{{ link_url }}">Shop the sale</a>
