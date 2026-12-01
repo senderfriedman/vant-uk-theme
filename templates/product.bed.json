@@ -34,7 +34,7 @@
             "margin_bottom_mobile": 16,
             "show_lower_limit": true,
             "show_upper_limit": true,
-            "show_if_outside_limits": true,
+            "show_if_outside_limits": false,
             "product": "{{ product }}"
           }
         },
