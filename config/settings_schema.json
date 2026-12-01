@@ -2246,7 +2246,7 @@
         "type": "text",
         "id": "vant_bf_note",
         "label": "Line on product pages",
-        "default": "20% off with code CYBERWEEK20 at checkout · 25% off orders over £2,500 with CYBERWEEK25"
+        "default": "20% off with code CYBERWEEK20 at checkout"
       },
       {
         "type": "header",
