@@ -9,9 +9,24 @@
  */
 {
   "sections": {
+    "vant_bf_hero": {
+      "type": "vant-bf-hero",
+      "settings": {
+        "image": "shopify://shop_images/vant-style-dark-velvet.webp",
+        "shade": 60,
+        "height": 620,
+        "eyebrow": "Black Friday",
+        "heading": "15% off everything.",
+        "text": "<p>Every headboard wall, bed, bedside table and bench. Enter the code at checkout.</p>",
+        "button_label": "Shop the sale",
+        "button_link": "shopify://collections/panels",
+        "caption": "Use BLACKFRIDAY15 · 20% off orders over £2,500 with BLACKFRIDAY20"
+      }
+    },
     "hero": {
       "type": "vant-hero",
       "settings": {
+        "hide_during_bf": true,
         "image": "shopify://shop_images/vant-home-hero-boucle-ivory.webp",
         "mobile_image": "shopify://shop_images/vant-home-hero-mobile-boucle-ivory.webp",
         "height": 720,
@@ -26,17 +41,15 @@
         "caption_product": "cleopatra-layout-120-x-92",
         "caption_show_price": true,
         "caption_suffix": ", delivered free",
-        "hide_during_bf": true
+        "caption_link": "",
+        "show_breadcrumb": false,
+        "breadcrumb_parent_label": "",
+        "breadcrumb_parent_link": "",
+        "breadcrumb_label": ""
       }
     },
     "trust": {
       "type": "vant-trust-strip",
-      "settings": {
-        "logos_label": "As seen on",
-        "padding_top": 28,
-        "padding_bottom": 28,
-        "hide_on_phones": true
-      },
       "blocks": {
         "l1": {
           "type": "logo",
@@ -62,7 +75,8 @@
           "type": "item",
           "settings": {
             "icon": "delivery",
-            "text": "Free GB delivery"
+            "text": "Free GB delivery",
+            "link": ""
           }
         },
         "t2": {
@@ -77,21 +91,24 @@
           "type": "item",
           "settings": {
             "icon": "bracket",
-            "text": "Secure brackets, won’t sag or slide"
+            "text": "Secure brackets, won’t sag or slide",
+            "link": ""
           }
         },
         "t4": {
           "type": "item",
           "settings": {
             "icon": "returns",
-            "text": "14-day returns"
+            "text": "14-day returns",
+            "link": ""
           }
         },
         "t5": {
           "type": "item",
           "settings": {
             "icon": "warranty",
-            "text": "1-year warranty"
+            "text": "1-year warranty",
+            "link": ""
           }
         }
       },
@@ -104,56 +121,64 @@
         "t3",
         "t4",
         "t5"
-      ]
+      ],
+      "settings": {
+        "logos_label": "As seen on",
+        "hide_on_phones": true,
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
     },
     "categories": {
       "type": "vant-category-cards",
-      "settings": {
-        "heading": "Shop the bedroom",
-        "padding_top": 72,
-        "padding_bottom": 40
-      },
       "blocks": {
         "c1": {
           "type": "card",
           "settings": {
             "collection": "panels",
-            "title": "Headboard walls",
-            "price_text": "from £169",
             "product": "victoria-layout-60-x-46",
             "colour": "Champagne",
-            "image_fit": "cover"
+            "image_fit": "cover",
+            "title": "Headboard walls",
+            "price_text": "from £169",
+            "link": ""
           }
         },
         "c2": {
           "type": "card",
           "settings": {
             "collection": "platform-beds",
+            "product": "",
+            "colour": "",
+            "image": "shopify://shop_images/vant-furniture-room-saddle-brown.webp",
+            "image_fit": "cover",
             "title": "Beds",
             "price_text": "from £679",
-            "image": "shopify://shop_images/vant-furniture-room-saddle-brown.webp",
-            "image_fit": "cover"
+            "link": ""
           }
         },
         "c3": {
           "type": "card",
           "settings": {
             "collection": "table",
+            "product": "vant-night-stand",
+            "colour": "",
+            "image_fit": "cover",
             "title": "Bedside tables",
             "price_text": "from £279",
-            "product": "vant-night-stand",
-            "image_fit": "cover"
+            "link": ""
           }
         },
         "c4": {
           "type": "card",
           "settings": {
             "collection": "bench",
-            "title": "Bed benches",
-            "price_text": "from £279",
             "product": "vant-upholstered-bed-bench-burnished-brass",
             "colour": "Champagne",
-            "image_fit": "cover"
+            "image_fit": "cover",
+            "title": "Bed benches",
+            "price_text": "from £279",
+            "link": ""
           }
         }
       },
@@ -162,30 +187,22 @@
         "c2",
         "c3",
         "c4"
-      ]
+      ],
+      "settings": {
+        "heading": "Shop the bedroom",
+        "padding_top": 72,
+        "padding_bottom": 40
+      }
     },
     "film": {
       "type": "vant-video-feature",
-      "settings": {
-        "image": "shopify://shop_images/vant-film-installation-cover.jpg",
-        "youtube_id": "g2ugde7Zth8",
-        "play_label": "Watch the fitting video (1 min)",
-        "media_position": "left",
-        "heading": "Fit it yourself",
-        "text": "<p>Padded panels click onto aluminium brackets. No tradesperson needed.</p>",
-        "button_label": "Shop headboard walls",
-        "button_link": "/collections/panels",
-        "padding_top": 40,
-        "padding_bottom": 40,
-        "points_show": "phones",
-        "points_note": "As seen on HGTV · Netflix’s Queer Eye · DIY Network"
-      },
       "blocks": {
         "p1": {
           "type": "point",
           "settings": {
             "icon": "delivery",
-            "text": "Free GB delivery"
+            "text": "Free GB delivery",
+            "link": ""
           }
         },
         "p2": {
@@ -200,21 +217,24 @@
           "type": "point",
           "settings": {
             "icon": "bracket",
-            "text": "Secure brackets, won’t sag or slide"
+            "text": "Secure brackets, won’t sag or slide",
+            "link": ""
           }
         },
         "p4": {
           "type": "point",
           "settings": {
             "icon": "returns",
-            "text": "14-day returns"
+            "text": "14-day returns",
+            "link": ""
           }
         },
         "p5": {
           "type": "point",
           "settings": {
             "icon": "warranty",
-            "text": "1-year warranty"
+            "text": "1-year warranty",
+            "link": ""
           }
         }
       },
@@ -224,21 +244,66 @@
         "p3",
         "p4",
         "p5"
-      ]
+      ],
+      "settings": {
+        "image": "shopify://shop_images/vant-film-installation-cover.jpg",
+        "product": "",
+        "colour": "",
+        "image_label": "",
+        "image_fit": "cover",
+        "youtube_id": "https://cdn.shopify.com/videos/c/o/v/42736aeefdf74a7bb279314e657611dd.mp4",
+        "play_label": "Watch the fitting video (1 min)",
+        "media_position": "left",
+        "eyebrow": "",
+        "heading_level": "h2",
+        "heading": "Fit it yourself",
+        "text": "<p>Padded panels click onto aluminium brackets. No tradesperson needed.</p>",
+        "button_label": "Shop headboard walls",
+        "button_link": "/collections/panels",
+        "button_style": "primary",
+        "note": "",
+        "size": "regular",
+        "panel_color": "#f5f3f1",
+        "points_show": "phones",
+        "points_note": "As seen on HGTV · Netflix’s Queer Eye · DIY Network",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "fabrics": {
+      "type": "vant-fabric-showcase",
+      "settings": {
+        "layout": "stacked",
+        "eyebrow": "",
+        "heading": "Feel the fabric <em>before you choose.</em>",
+        "text": "7 fabrics, 26 colours. Choose as many colours as you like, for one flat £3.50 postage.",
+        "small_print": "Colours vary by screen. A swatch shows the real shade.",
+        "featured": [
+          "boucle-ivory",
+          "velevt-sand-storm",
+          "micro-suede-neutral-sand",
+          "velvet-ivory",
+          "vintage-leather-dusty-taupe"
+        ],
+        "collection": "order-swatches",
+        "exclude_fabrics": "Wood",
+        "all_label": "All [count] colours",
+        "button_label": "Order swatches",
+        "button_link": "/collections/order-swatches",
+        "background_color": "#f5f3f1",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
     },
     "sizes": {
       "type": "vant-size-cards",
-      "settings": {
-        "heading": "Shop by bed size",
-        "padding_top": 72,
-        "padding_bottom": 72
-      },
       "blocks": {
         "s1": {
           "type": "size",
           "settings": {
             "product": "romulus-layout-39-x-46",
             "dimension": "91cm",
+            "badge": "",
             "title": "Single bed",
             "price_text": "from £189",
             "link_label": "Shop Single",
@@ -262,6 +327,7 @@
           "settings": {
             "product": "midas-layout-78-x-46",
             "dimension": "183cm",
+            "badge": "",
             "title": "Super King beds",
             "price_text": "from £189",
             "link_label": "Shop Super King",
@@ -273,6 +339,7 @@
           "settings": {
             "product": "the-new-yorker-layout-117-x-69",
             "dimension": "Up to 305cm",
+            "badge": "",
             "title": "Feature walls",
             "price_text": "from £369",
             "link_label": "Shop feature walls",
@@ -285,17 +352,16 @@
         "s2",
         "s3",
         "s4"
-      ]
+      ],
+      "settings": {
+        "heading": "Shop by bed size",
+        "text": "",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     },
     "why": {
       "type": "vant-numbered-features",
-      "settings": {
-        "heading": "Why a Vänt headboard wall?",
-        "show_numbers": true,
-        "background_color": "#F5F3F1",
-        "padding_top": 72,
-        "padding_bottom": 72
-      },
       "blocks": {
         "w1": {
           "type": "point",
@@ -335,20 +401,17 @@
         "w2",
         "w3",
         "w4"
-      ]
+      ],
+      "settings": {
+        "heading": "Why a Vänt headboard wall?",
+        "show_numbers": true,
+        "background_color": "#f5f3f1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     },
     "simplemount": {
       "type": "vant-steps-media",
-      "settings": {
-        "video": "shopify://files/videos/vant-simplemount-animation.mp4",
-        "pause_label": "Pause animation",
-        "eyebrow": "Our patented fixing",
-        "heading": "How SimpleMount holds it",
-        "youtube_id": "g2ugde7Zth8",
-        "film_label": "Watch the fitting video (1 min)",
-        "padding_top": 80,
-        "padding_bottom": 80
-      },
       "blocks": {
         "p1": {
           "type": "step",
@@ -376,15 +439,25 @@
         "p1",
         "p2",
         "p3"
-      ]
+      ],
+      "settings": {
+        "layout": "side",
+        "video": "shopify://files/videos/vant-simplemount-animation.mp4",
+        "pause_label": "Pause animation",
+        "eyebrow": "Our patented fixing",
+        "heading": "How SimpleMount holds it",
+        "youtube_id": "g2ugde7Zth8",
+        "film_label": "Watch the fitting video (1 min)",
+        "play_label": "Watch the fitting video (1 min)",
+        "link_label": "",
+        "link": "",
+        "background_color": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
     },
     "styles": {
       "type": "vant-style-gallery",
-      "settings": {
-        "heading": "Three ways to style it",
-        "padding_top": 40,
-        "padding_bottom": 80
-      },
       "blocks": {
         "g1": {
           "type": "look",
@@ -415,47 +488,21 @@
         "g1",
         "g2",
         "g3"
-      ]
-    },
-    "fabrics": {
-      "type": "vant-fabric-showcase",
+      ],
       "settings": {
-        "heading": "Feel the fabric <em>before you choose.</em>",
-        "text": "7 fabrics, 26 colours. Choose as many colours as you like, for one flat £3.50 postage.",
-        "small_print": "Colours vary by screen. A swatch shows the real shade.",
-        "featured": [
-          "boucle-ivory",
-          "velevt-sand-storm",
-          "micro-suede-neutral-sand",
-          "velvet-ivory",
-          "vintage-leather-dusty-taupe"
-        ],
-        "collection": "order-swatches",
-        "exclude_fabrics": "Wood",
-        "all_label": "All [count] colours",
-        "button_label": "Order swatches",
-        "button_link": "/collections/order-swatches",
-        "background_color": "#F5F3F1",
-        "padding_top": 80,
+        "heading": "Three ways to style it",
+        "padding_top": 40,
         "padding_bottom": 80
       }
     },
     "furniture": {
       "type": "vant-furniture-match",
-      "settings": {
-        "image": "shopify://shop_images/vant-furniture-room-saddle-brown.webp",
-        "heading": "Furniture to match",
-        "text": "Beds, bedside tables and benches to match your headboard wall.",
-        "button_label": "Shop the bedroom collection",
-        "button_link": "/collections/platform-beds",
-        "padding_top": 0,
-        "padding_bottom": 0
-      },
       "blocks": {
         "f1": {
           "type": "product",
           "settings": {
             "product": "vant-platform-bed-full-size",
+            "title": "",
             "note": "Available in matching fabrics"
           }
         },
@@ -463,6 +510,7 @@
           "type": "product",
           "settings": {
             "product": "vant-night-stand",
+            "title": "",
             "note": "Wood and metal finishes to coordinate"
           }
         },
@@ -470,6 +518,7 @@
           "type": "product",
           "settings": {
             "product": "vant-upholstered-bed-bench-burnished-brass",
+            "title": "",
             "note": "Available in matching fabrics"
           }
         }
@@ -478,21 +527,21 @@
         "f1",
         "f2",
         "f3"
-      ]
+      ],
+      "settings": {
+        "layout": "room",
+        "image": "shopify://shop_images/vant-furniture-room-saddle-brown.webp",
+        "heading": "Furniture to match",
+        "default_colour": "Sand Storm",
+        "text": "Beds, bedside tables and benches to match your headboard wall.",
+        "button_label": "Shop the bedroom collection",
+        "button_link": "/collections/platform-beds",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
     },
     "compare": {
       "type": "vant-comparison",
-      "settings": {
-        "heading": "How it compares",
-        "col0": "Your options",
-        "col1": "Vänt headboard wall",
-        "col2": "Stick-on panels",
-        "col3": "Bed-store headboard",
-        "footnote": "Other products vary by manufacturer.",
-        "background_color": "#F5F3F1",
-        "padding_top": 72,
-        "padding_bottom": 72
-      },
       "blocks": {
         "r1": {
           "type": "row",
@@ -537,7 +586,18 @@
         "r3",
         "r4"
       ],
-      "disabled": true
+      "disabled": true,
+      "settings": {
+        "heading": "How it compares",
+        "col0": "Your options",
+        "col1": "Vänt headboard wall",
+        "col2": "Stick-on panels",
+        "col3": "Bed-store headboard",
+        "footnote": "Other products vary by manufacturer.",
+        "background_color": "#f5f3f1",
+        "padding_top": 72,
+        "padding_bottom": 72
+      }
     },
     "band": {
       "type": "vant-cta-band",
@@ -546,24 +606,16 @@
         "text": "Call our team and we’ll help you plan your layout over the phone.",
         "button_label": "Call 020 3355 9166",
         "button_link": "tel:+442033559166",
-        "background_color": "#2E2A2B",
-        "text_color": "#FFFFFF",
+        "button2_label": "",
+        "button2_link": "",
+        "background_color": "#2e2a2b",
+        "text_color": "#ffffff",
         "padding_top": 56,
-        "padding_bottom": 56,
-        "button2_label": ""
+        "padding_bottom": 56
       }
     },
     "faq": {
       "type": "vant-faq",
-      "settings": {
-        "heading": "Common questions",
-        "contact_text": "Not sure which layout suits your room? Call or email us.",
-        "phone": "020 3355 9166",
-        "email": "info@vantpanels.co.uk",
-        "hours": "",
-        "padding_top": 80,
-        "padding_bottom": 80
-      },
       "blocks": {
         "q1": {
           "type": "question",
@@ -615,20 +667,16 @@
         "q4",
         "q5",
         "q6"
-      ]
-    },
-    "vant_bf_hero": {
-      "type": "vant-bf-hero",
+      ],
       "settings": {
-        "image": "shopify://shop_images/vant-style-dark-velvet.webp",
-        "shade": 60,
-        "height": 620,
-        "eyebrow": "Black Friday",
-        "heading": "15% off everything.",
-        "text": "<p>Every headboard wall, bed, bedside table and bench. Enter the code at checkout.</p>",
-        "button_label": "Shop the sale",
-        "button_link": "shopify://collections/panels",
-        "caption": "Use BLACKFRIDAY15 · 20% off orders over £2,500 with BLACKFRIDAY20"
+        "heading": "Common questions",
+        "contact_text": "Not sure which layout suits your room? Call or email us.",
+        "phone": "020 3355 9166",
+        "email": "info@vantpanels.co.uk",
+        "hours": "",
+        "background_color": "",
+        "padding_top": 80,
+        "padding_bottom": 80
       }
     }
   },
