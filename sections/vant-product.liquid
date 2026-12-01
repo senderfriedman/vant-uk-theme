@@ -287,6 +287,7 @@
         {%- if unit != blank %} <span class="vant-pdp__unit">per {{ unit }}</span>{% endif -%}
       </p>
 
+      {%- for block in section.blocks -%}{%- if block.type == '@app' -%}{% render block %}{%- endif -%}{%- endfor -%}
       {% render 'vant-bf-tag', style: 'page' %}
 
       {%- if s.intro != blank -%}<p class="vant-pdp__intro">{{ s.intro }}</p>{%- endif -%}
@@ -565,6 +566,7 @@
       {%- if section.blocks.size > 0 -%}
         <div class="vant-pdp__details">
           {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}{%- continue -%}{%- endif -%}
             {%- liquid
               assign body = block.settings.text
               if is_layout
@@ -1599,6 +1601,7 @@
     { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 64 }
   ],
   "blocks": [
+    { "type": "@app" },
     {
       "type": "detail",
       "name": "Detail (drop-down)",
