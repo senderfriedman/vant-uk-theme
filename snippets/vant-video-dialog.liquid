@@ -81,6 +81,7 @@
           '<iframe src="https://www.youtube-nocookie.com/embed/' +
           encodeURIComponent(id) +
           '?autoplay=1&rel=0&modestbranding=1" title="Vänt video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+          if (id.indexOf('https://') === 0) frame.innerHTML = '<video src="' + id.replace(/"/g, '') + '" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>';
         dialog.showModal();
         dialog.querySelector('[data-vant-video-close]').focus();
         return;
