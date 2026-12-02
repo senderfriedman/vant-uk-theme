@@ -15,12 +15,18 @@
         "image": "shopify://shop_images/vant-style-dark-velvet.webp",
         "shade": 60,
         "height": 620,
-        "eyebrow": "Black Friday",
-        "heading": "15% off everything.",
+        "eyebrow": "The Christmas Sale",
+        "heading": "20% off",
         "text": "<p>Every headboard wall, bed, bedside table and bench. Enter the code at checkout.</p>",
-        "button_label": "Shop the sale",
+        "button_label": "Shop the Christmas Sale",
         "button_link": "shopify://collections/panels",
-        "caption": "Use BLACKFRIDAY15 · 20% off orders over £2,500 with BLACKFRIDAY20"
+        "caption": "",
+        "subheading": "Sitewide",
+        "code_before": "Use code",
+        "code": "CHRISTMAS20",
+        "code_after": "at checkout. Ends 24 December.",
+        "button2_label": "Order swatches",
+        "button2_link": "shopify://collections/order-swatches"
       }
     },
     "hero": {

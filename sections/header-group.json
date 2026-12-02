@@ -129,12 +129,12 @@
     "vant_bf_bar": {
       "type": "vant-bf-bar",
       "settings": {
-        "label": "Black Friday",
-        "message": "15% off everything with code BLACKFRIDAY15",
-        "message_secondary": "20% off orders over £2,500 with BLACKFRIDAY20",
-        "link_label": "Shop the sale",
-        "link": "shopify://collections/panels",
-        "background_color": "#000000",
+        "label": "The Christmas Sale",
+        "message": "20% off everything with code CHRISTMAS20",
+        "message_secondary": "Free delivery across Great Britain",
+        "link_label": "",
+        "link": "",
+        "background_color": "#7A1C22",
         "text_color": "#FFFFFF",
         "padding_top": 10,
         "padding_bottom": 10

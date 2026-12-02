@@ -10,7 +10,74 @@
   <!-- First section on the home page, above the usual hero -->
 {% endcomment %}
 
-{%- if settings.vant_bf_on -%}
+{%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
+  {% render 'vant-base' %}
+  {% render 'vant-sale-serif' %}
+  {%- assign photo = section.settings.image -%}
+  <div class="vant-xh">
+    {%- comment -%} Baubles and stars hanging from the top edge. Decoration only. {%- endcomment -%}
+    <svg class="vant-xh__baubles" aria-hidden="true" focusable="false" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMin slice">
+      <g stroke="#F0D595" stroke-width="1.5">
+        <line x1="90" y1="0" x2="90" y2="70"/><line x1="210" y1="0" x2="210" y2="118"/><line x1="330" y1="0" x2="330" y2="52"/><line x1="470" y1="0" x2="470" y2="96"/>
+        <line x1="980" y1="0" x2="980" y2="60"/><line x1="1100" y1="0" x2="1100" y2="110"/><line x1="1230" y1="0" x2="1230" y2="74"/><line x1="1350" y1="0" x2="1350" y2="126"/>
+      </g>
+      <circle cx="90" cy="88" r="18" fill="#C8232C"/><circle cx="210" cy="140" r="22" fill="#F0D595"/><circle cx="330" cy="66" r="14" fill="#FBF7EE"/><circle cx="470" cy="116" r="20" fill="#C8232C"/>
+      <circle cx="980" cy="76" r="16" fill="#F0D595"/><circle cx="1100" cy="130" r="20" fill="#C8232C"/><circle cx="1230" cy="90" r="16" fill="#FBF7EE"/><circle cx="1350" cy="146" r="20" fill="#F0D595"/>
+      <g fill="#F0D595">
+        <path d="M640 40l3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/><path d="M780 96l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/><path d="M850 30l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/><path d="M560 120l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+      </g>
+    </svg>
+
+    <div class="vant-xh__inner">
+      <div class="vant-xh__content">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="vant-xh__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h1 class="vant-xh__heading">{{ section.settings.heading }}</h1>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="vant-xh__sub">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.code != blank -%}
+          <p class="vant-xh__code-line">
+            {%- if section.settings.code_before != blank -%}<span>{{ section.settings.code_before | escape }}</span>{%- endif -%}
+            <span class="vant-xh__code">{{ section.settings.code | escape }}</span>
+            {%- if section.settings.code_after != blank -%}<span>{{ section.settings.code_after | escape }}</span>{%- endif -%}
+          </p>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank or section.settings.button2_label != blank -%}
+          <div class="vant-xh__buttons">
+            {%- if section.settings.button_label != blank -%}
+              <a class="vant-xh__button" href="{{ section.settings.button_link | default: '/collections/panels' }}">{{ section.settings.button_label | escape }}</a>
+            {%- endif -%}
+            {%- if section.settings.button2_label != blank -%}
+              <a class="vant-xh__button vant-xh__button--outline" href="{{ section.settings.button2_link | default: '/collections/order-swatches' }}">{{ section.settings.button2_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="vant-xh__photo">
+        {%- if photo != blank -%}
+          {{
+            photo
+            | image_url: width: 1400
+            | image_tag:
+              widths: '600, 900, 1200, 1400',
+              sizes: '(min-width: 990px) 46vw, 92vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'vant-xh__img',
+              alt: photo.alt
+          }}
+        {%- endif -%}
+        <span class="vant-xh__ribbon vant-xh__ribbon--v" aria-hidden="true"></span>
+        <span class="vant-xh__ribbon vant-xh__ribbon--h" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+{%- elsif settings.vant_bf_on -%}
   {% render 'vant-base' %}
   {%- liquid
     assign desktop_image = section.settings.image
@@ -192,6 +259,231 @@
       font-size: 15px;
     }
   }
+
+  /* Christmas look (Theme settings > Vänt > Sale look). Deep green, baubles
+     along the top, the photo on the right in a gold frame tied with a ribbon.
+     One gold button and one gold outline button: the red button on the screen
+     is the header's "Order swatches". */
+  .vant-xh {
+    position: relative;
+    overflow: hidden;
+    background: #0f3d2e;
+    color: #fbf7ee;
+  }
+
+  .vant-xh__baubles {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    height: 170px;
+    pointer-events: none;
+  }
+
+  .vant-xh__inner {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 190px clamp(20px, 4vw, 48px) 88px;
+    box-sizing: border-box;
+  }
+
+  .vant-xh__content {
+    flex: 1 1 440px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .vant-xh__eyebrow {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.2;
+    color: #f0d595;
+  }
+
+  .vant-xh__heading {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: clamp(64px, 8vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: inherit;
+  }
+
+  .vant-xh__sub {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+  }
+
+  .vant-xh__code-line {
+    margin: 6px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    font-size: 18px;
+  }
+
+  .vant-xh__code {
+    border: 2px dashed #f0d595;
+    color: #f0d595;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    padding: 8px 18px;
+  }
+
+  .vant-xh__buttons {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .vant-xh__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 0 34px;
+    box-sizing: border-box;
+    background: #f0d595;
+    border: 2px solid #f0d595;
+    color: #0f3d2e;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+  }
+
+  .vant-xh__button:hover {
+    background: #f6e3b4;
+    border-color: #f6e3b4;
+  }
+
+  .vant-xh__button--outline {
+    background: transparent;
+    color: #f0d595;
+  }
+
+  .vant-xh__button--outline:hover {
+    background: rgb(240 213 149 / 0.12);
+    border-color: #f0d595;
+  }
+
+  .vant-xh__button:focus-visible {
+    outline: 2px solid #fbf7ee;
+    outline-offset: 3px;
+  }
+
+  .vant-xh__photo {
+    flex: 1 1 440px;
+    min-width: 0;
+    position: relative;
+    height: 440px;
+    border: 6px solid #f0d595;
+    box-sizing: border-box;
+    background: #1d5a45;
+    overflow: hidden;
+  }
+
+  .vant-xh__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vant-xh__ribbon {
+    position: absolute;
+    background: #c8232c;
+  }
+
+  .vant-xh__ribbon--v {
+    inset-block: 0;
+    inset-inline-start: 72px;
+    width: 26px;
+  }
+
+  .vant-xh__ribbon--h {
+    inset-inline: 0;
+    inset-block-start: 68%;
+    height: 26px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-xh__baubles {
+      height: 100px;
+    }
+
+    .vant-xh__inner {
+      padding-block: 112px 48px;
+      gap: 28px;
+    }
+
+    .vant-xh__content {
+      gap: 14px;
+    }
+
+    .vant-xh__eyebrow {
+      font-size: 24px;
+    }
+
+    .vant-xh__heading {
+      font-size: 64px;
+    }
+
+    .vant-xh__sub {
+      font-size: 18px;
+      letter-spacing: 0.26em;
+    }
+
+    .vant-xh__code-line {
+      font-size: 16px;
+    }
+
+    .vant-xh__code {
+      font-size: 18px;
+    }
+
+    .vant-xh__buttons {
+      width: 100%;
+    }
+
+    .vant-xh__button {
+      flex: 1 1 100%;
+      padding: 0 20px;
+      font-size: 15px;
+    }
+
+    .vant-xh__photo {
+      flex-basis: 100%;
+      height: 280px;
+    }
+
+    .vant-xh__ribbon--v {
+      inset-inline-start: 40px;
+      width: 18px;
+    }
+
+    .vant-xh__ribbon--h {
+      height: 18px;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -262,6 +554,44 @@
       "type": "url",
       "id": "button_link",
       "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Christmas look only"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Line under the heading",
+      "default": "Sitewide"
+    },
+    {
+      "type": "text",
+      "id": "code_before",
+      "label": "Text before the code",
+      "default": "Use code"
+    },
+    {
+      "type": "text",
+      "id": "code",
+      "label": "Code",
+      "info": "Shown in a dashed box."
+    },
+    {
+      "type": "text",
+      "id": "code_after",
+      "label": "Text after the code"
+    },
+    {
+      "type": "text",
+      "id": "button2_label",
+      "label": "Second button",
+      "default": "Order swatches"
+    },
+    {
+      "type": "url",
+      "id": "button2_link",
+      "label": "Second button link"
     },
     {
       "type": "text",
