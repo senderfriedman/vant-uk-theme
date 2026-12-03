@@ -2248,6 +2248,27 @@
         "default": "playfair_display_n7"
       },
       {
+        "type": "checkbox",
+        "id": "vant_xmas_snow",
+        "label": "Christmas look: falling snow",
+        "info": "Light snowflakes drift down the page. Fewer on phones. Not shown to visitors who have turned off motion on their device.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_motion",
+        "label": "Christmas look: moving decorations",
+        "info": "Stars twinkle, baubles swing and a soft shimmer runs along the sale bar.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_colours",
+        "label": "Christmas look: Christmas colours across the site",
+        "info": "Light beige section backgrounds turn pale gold, small gold stars sit by section headings, and a Merry Christmas strip shows above the footer.",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "vant_bf_label",
         "label": "Sale name on offer bands",

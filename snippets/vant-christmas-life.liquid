@@ -1,0 +1,185 @@
+{%- doc -%}
+  Sitewide Christmas touches for the Christmas sale look: falling snow, twinkling
+  stars, a shimmer on the sale bar, pale-gold section backgrounds, gold stars by
+  section headings and a Merry Christmas strip above the footer.
+  Outputs nothing unless the sale switch is on and the Christmas look is chosen,
+  so it switches itself off when the sale ends. Each part has its own switch in
+  Theme settings > Vänt > Black Friday.
+
+  @param {string} [part] - 'footer' for the strip above the footer; leave out for
+    the styles and snow (render once, just before </body>).
+
+  @example
+  {% render 'vant-christmas-life', part: 'footer' %}
+  {% render 'vant-christmas-life' %}
+{%- enddoc -%}
+{%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
+  {%- if part == 'footer' -%}
+    {%- if settings.vant_xmas_colours -%}
+      {% render 'vant-sale-serif' %}
+      <div class="vant-xmas-strip">
+        {% render 'vant-sale-star', size: 14 %}
+        <p class="vant-xmas-strip__text">Merry Christmas from Vänt UK</p>
+        {% render 'vant-sale-star', size: 14 %}
+      </div>
+    {%- endif -%}
+  {%- else -%}
+    <style>
+      @keyframes vant-twinkle {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.7); }
+      }
+
+      @keyframes vant-shimmer {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(100%); }
+      }
+
+      {%- if settings.vant_xmas_motion %}
+      @media (prefers-reduced-motion: no-preference) {
+        .vant-sale-star {
+          transform-origin: center;
+          animation: vant-twinkle 2.6s ease-in-out infinite;
+        }
+
+        .vant-sale-star:last-of-type {
+          animation-delay: 1.3s;
+        }
+
+        .vant-bf-bar--xmas {
+          position: relative;
+          overflow: hidden;
+        }
+
+        .vant-bf-bar--xmas::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: linear-gradient(100deg, transparent 30%, rgba(240, 213, 149, 0.28) 50%, transparent 70%);
+          animation: vant-shimmer 6s ease-in-out infinite;
+        }
+      }
+      {%- endif %}
+
+      {%- if settings.vant_xmas_colours %}
+      /* The light beige Vänt section backgrounds become a pale gold. */
+      html .shopify-section .vant-section.section[style*='#F5F3F1' i],
+      html .shopify-section .vant-section.section[style*='#F1ECE8' i] {
+        background-color: #f8f0de;
+      }
+
+      /* A small gold star after each section heading. */
+      .vant-section .vant-section-head h2::after {
+        content: '';
+        display: inline-block;
+        width: 0.5em;
+        height: 0.5em;
+        margin-inline-start: 0.4em;
+        vertical-align: 0.15em;
+        background: #c9a24a;
+        clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      }
+
+      .vant-xmas-strip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 18px 20px;
+        background: #0f3d2e;
+        color: #f0d595;
+        text-align: center;
+      }
+
+      .vant-xmas-strip__text {
+        margin: 0;
+        font-family: var(--vant-sale-serif, Georgia, serif);
+        font-size: 20px;
+        font-weight: 400;
+        font-style: normal;
+        letter-spacing: 0.02em;
+      }
+
+      @media screen and (max-width: 749px) {
+        .vant-xmas-strip__text {
+          font-size: 17px;
+        }
+      }
+      {%- endif %}
+
+      .vant-snow {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 40;
+      }
+    </style>
+
+    {%- if settings.vant_xmas_snow -%}
+      <canvas class="vant-snow" aria-hidden="true"></canvas>
+      <script>
+        (function () {
+          var canvas = document.querySelector('.vant-snow');
+          if (!canvas || !canvas.getContext) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas.remove(); return; }
+          var ctx = canvas.getContext('2d');
+          var flakes = [];
+          var w = 0, h = 0, ratio = 1, running = true, last = 0;
+
+          function size() {
+            ratio = Math.min(window.devicePixelRatio || 1, 2);
+            w = window.innerWidth; h = window.innerHeight;
+            canvas.width = w * ratio; canvas.height = h * ratio;
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            var count = w < 750 ? 18 : 40;
+            while (flakes.length < count) flakes.push(make(true));
+            flakes.length = count;
+          }
+
+          function make(anywhere) {
+            return {
+              x: Math.random() * w,
+              y: anywhere ? Math.random() * h : -10,
+              r: 1.2 + Math.random() * 2.6,
+              speed: 0.35 + Math.random() * 0.6,
+              drift: Math.random() * Math.PI * 2,
+              alpha: 0.55 + Math.random() * 0.4
+            };
+          }
+
+          function frame(t) {
+            if (!running) return;
+            var dt = last ? Math.min((t - last) / 16.7, 3) : 1;
+            last = t;
+            ctx.clearRect(0, 0, w, h);
+            for (var i = 0; i < flakes.length; i++) {
+              var f = flakes[i];
+              f.y += f.speed * dt;
+              f.drift += 0.01 * dt;
+              f.x += Math.sin(f.drift) * 0.3 * dt;
+              if (f.y > h + 10) flakes[i] = f = make(false);
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+              ctx.shadowColor = 'rgba(15,61,46,0.35)';
+              ctx.shadowBlur = 2;
+              ctx.fill();
+            }
+            requestAnimationFrame(frame);
+          }
+
+          document.addEventListener('visibilitychange', function () {
+            running = !document.hidden;
+            if (running) { last = 0; requestAnimationFrame(frame); }
+          });
+          window.addEventListener('resize', size);
+          size();
+          requestAnimationFrame(frame);
+        })();
+      </script>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
