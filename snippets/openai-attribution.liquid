@@ -1,0 +1,94 @@
+{%- doc -%}
+  OpenAI / ChatGPT Ads attribution. When a visitor arrives with ?oppref=... in
+  the address and has allowed both marketing and analytics cookies, the click ID
+  is saved on the Shopify cart as two private attributes:
+    __openai_oppref              the click ID
+    __openai_oppref_expires_at   30 days from the click (date stamp only)
+  Shopify Flow reads these from the order and reports the purchase to OpenAI.
+  This snippet sends no purchase events itself.
+  Nothing is stored in the browser before consent: if the visitor leaves the
+  landing page without accepting, the click ID is not kept.
+  Rendered once in layout/theme.liquid, just before </body>.
+
+  @example
+  {% render 'openai-attribution' %}
+{%- enddoc -%}
+<script>
+  (function () {
+    var oppref = new URLSearchParams(window.location.search).get('oppref');
+    if (!oppref) return;
+    oppref = oppref.slice(0, 500);
+
+    var SAVED_KEY = 'vant_openai_oppref_saved';
+    var expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    var saving = false;
+    var saved = false;
+
+    // Written only after consent and a successful save, so a reload of the
+    // same landing address does not send the same ID again.
+    try {
+      saved = window.sessionStorage.getItem(SAVED_KEY) === oppref;
+    } catch (error) {}
+
+    function privacyApi() {
+      return (window.Shopify && window.Shopify.customerPrivacy) || null;
+    }
+
+    function consentAllowsAttribution() {
+      var privacy = privacyApi();
+      if (!privacy) return false;
+      return privacy.marketingAllowed() === true && privacy.analyticsProcessingAllowed() === true;
+    }
+
+    function saveAttributionToCart() {
+      if (saved || saving || !consentAllowsAttribution()) return;
+      saving = true;
+
+      var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+
+      fetch(root + 'cart/update.js', {
+        method: 'POST',
+        credentials: 'same-origin',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          attributes: {
+            __openai_oppref: oppref,
+            __openai_oppref_expires_at: expiresAt,
+          },
+        }),
+      })
+        .then(function (response) {
+          saving = false;
+          if (!response.ok) return;
+          saved = true;
+          try {
+            window.sessionStorage.setItem(SAVED_KEY, oppref);
+          } catch (error) {}
+        })
+        .catch(function () {
+          saving = false;
+        });
+    }
+
+    // Consent given on this page, now or later
+    document.addEventListener('visitorConsentCollected', function () {
+      saveAttributionToCart();
+    });
+
+    // Consent already given on an earlier visit: ask Shopify for its consent
+    // tool rather than hoping it has loaded
+    if (privacyApi()) {
+      saveAttributionToCart();
+    } else if (window.Shopify && typeof window.Shopify.loadFeatures === 'function') {
+      window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function (error) {
+        if (!error) saveAttributionToCart();
+      });
+    }
+
+    // A failed save is tried again when the visitor comes back to the tab
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') saveAttributionToCart();
+    });
+  })();
+</script>
