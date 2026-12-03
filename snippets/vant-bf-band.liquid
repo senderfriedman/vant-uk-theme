@@ -89,4 +89,12 @@
   .vant-bf-band--xmas .vant-sale-star {
     flex: none;
   }
+
+  /* On phones the band wraps to two lines, and a star left alone on the
+     second line looks like a stray mark, so the stars are dropped there. */
+  @media screen and (max-width: 749px) {
+    .vant-bf-band--xmas .vant-sale-star {
+      display: none;
+    }
+  }
 {% endstylesheet %}
