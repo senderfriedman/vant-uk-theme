@@ -8,10 +8,12 @@
 
   @param {string} [part] - 'footer' for the strip above the footer, 'ribbon' for
     the ribbon under the menu (not on the home page, which has the Christmas hero);
-    leave out for the styles and snow (render once, just before </body>).
+    'styles' for the styles (render once in the head, so nothing jumps on load);
+    leave out for the snow (render once, just before </body>).
 
   @example
   {% render 'vant-christmas-life', part: 'footer' %}
+  {% render 'vant-christmas-life', part: 'styles' %}
   {% render 'vant-christmas-life' %}
 {%- enddoc -%}
 {%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
@@ -48,7 +50,7 @@
         {% render 'vant-sale-star', size: 14 %}
       </div>
     {%- endif -%}
-  {%- else -%}
+  {%- elsif part == 'styles' -%}
     <style>
       @keyframes vant-twinkle {
         0%, 100% { opacity: 1; transform: scale(1); }
@@ -260,7 +262,7 @@
         z-index: 40;
       }
     </style>
-
+  {%- else -%}
     {%- if settings.vant_xmas_snow -%}
       <canvas class="vant-snow" aria-hidden="true"></canvas>
       <script>
