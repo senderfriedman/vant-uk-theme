@@ -20,13 +20,13 @@
         "text": "<p>Every headboard wall, bed, bedside table and bench. Enter the code at checkout.</p>",
         "button_label": "Shop the Christmas Sale",
         "button_link": "shopify://collections/panels",
+        "caption": "",
         "subheading": "Sitewide",
         "code_before": "Use code",
         "code": "CHRISTMAS20",
         "code_after": "at checkout. Ends 24 December.",
         "button2_label": "Order swatches",
-        "button2_link": "shopify://collections/order-swatches",
-        "caption": ""
+        "button2_link": "shopify://collections/order-swatches"
       }
     },
     "hero": {
