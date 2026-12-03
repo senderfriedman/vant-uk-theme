@@ -1,6 +1,7 @@
 {%- doc -%}
   Tells search engines not to list Shopify's automatic list pages (all products, vendors, types)
-  and internal collections. Rendered in layout/theme.liquid inside <head>.
+  and internal collections. Also hides the Christmas landing page until the sale switch is on.
+  Rendered in layout/theme.liquid inside <head>.
 {%- enddoc -%}
 {%- liquid
   assign hide = false
@@ -9,6 +10,9 @@
     if hidden_handles contains collection.handle
       assign hide = true
     endif
+  endif
+  if template.name == 'page' and template.suffix == 'christmas' and settings.vant_bf_on == false
+    assign hide = true
   endif
 -%}
 {%- if hide -%}<meta name="robots" content="noindex">{%- endif -%}

@@ -1,0 +1,654 @@
+{% comment %}
+  Section contract.
+  The body of the Christmas Sale landing page (/pages/christmas, template
+  page.christmas): the Christmas colours, ready-made layouts, a customer review,
+  how the offer works, and the closing sections. The hero above it is the
+  vant-bf-hero section with "Always show the Christmas look" switched on.
+  Shows whatever the sale switch says, because the page is linked from emails
+  before the sale is on the rest of the site.
+  Italics are allowed on this page only.
+  @example
+  <!-- Second section in templates/page.christmas.json, under the hero -->
+{% endcomment %}
+
+{% render 'vant-base' %}
+{% render 'vant-sale-serif', force: true %}
+{%- liquid
+  assign s = section.settings
+  assign colour_blocks = section.blocks | where: 'type', 'colour'
+  assign layout_blocks = section.blocks | where: 'type', 'layout'
+  assign shop_url = s.shop_link | default: '/collections/panels'
+  assign swatch_url = s.swatch_link | default: '/collections/order-swatches'
+  assign ref = s.colour_product
+-%}
+
+<div class="vant-xl">
+  {%- if colour_blocks.size > 0 -%}
+    <section class="vant-xl__part vant-xl__colours" aria-labelledby="vant-xl-colours-{{ section.id }}">
+      <div class="vant-xl__wrap">
+        <div class="vant-xl__head">
+          {% render 'vant-sale-star', size: 18, color: '#B8862B' %}
+          {%- if s.colours_heading != blank -%}<h2 class="vant-xl__h2" id="vant-xl-colours-{{ section.id }}">{{ s.colours_heading | escape }}</h2>{%- endif -%}
+          {%- if s.colours_text != blank -%}<p class="vant-xl__lead">{{ s.colours_text | escape }}</p>{%- endif -%}
+        </div>
+
+        <ul class="vant-xl__grid" role="list">
+          {%- for block in colour_blocks -%}
+            {%- liquid
+              assign b = block.settings
+              assign img = b.image
+              if img == blank and ref != blank
+                for v in ref.variants
+                  if v.option1 == b.fabric and v.option2 == b.colour and v.featured_image != blank
+                    assign img = v.featured_image
+                    break
+                  endif
+                endfor
+              endif
+              assign card_url = b.link | default: shop_url
+            -%}
+            <li {{ block.shopify_attributes }}>
+              <a class="vant-xl__colour" href="{{ card_url }}">
+                <span class="vant-xl__colour-media">
+                  {%- if img != blank -%}
+                    {{ img | image_url: width: 900 | image_tag: widths: '400, 600, 900', sizes: '(min-width: 990px) 290px, (min-width: 750px) 45vw, 92vw', loading: 'lazy', alt: b.title }}
+                  {%- endif -%}
+                </span>
+                <span class="vant-xl__colour-name">{{ b.title | escape }}</span>
+                <span class="vant-xl__colour-link">Shop {{ b.title | escape }}</span>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {%- if s.swatch_heading != blank -%}
+          <div class="vant-xl__swatch">
+            <p class="vant-xl__swatch-title">{{ s.swatch_heading | escape }}</p>
+            {%- if s.swatch_button != blank -%}
+              <a class="vant-xl__btn vant-xl__btn--green" href="{{ swatch_url }}">{{ s.swatch_button | escape }}</a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if layout_blocks.size > 0 -%}
+    <section class="vant-xl__part vant-xl__layouts" aria-labelledby="vant-xl-layouts-{{ section.id }}">
+      <div class="vant-xl__wrap">
+        <div class="vant-xl__head vant-xl__head--light">
+          {% render 'vant-sale-star', size: 18 %}
+          {%- if s.layouts_heading != blank -%}<h2 class="vant-xl__h2" id="vant-xl-layouts-{{ section.id }}">{{ s.layouts_heading | escape }}</h2>{%- endif -%}
+          {%- if s.layouts_text != blank -%}<p class="vant-xl__lead">{{ s.layouts_text | escape }}</p>{%- endif -%}
+        </div>
+
+        <ul class="vant-xl__grid" role="list">
+          {%- for block in layout_blocks -%}
+            {%- assign p = block.settings.product -%}
+            {%- if p != blank -%}
+              <li {{ block.shopify_attributes }}>
+                {% render 'vant-layout-card', product: p, tag: s.layouts_tag, sizes: '(min-width: 990px) 290px, (min-width: 750px) 45vw, 92vw' %}
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+
+        {%- if s.layouts_button != blank -%}
+          <div class="vant-xl__center">
+            <a class="vant-xl__btn vant-xl__btn--gold" href="{{ shop_url }}">{{ s.layouts_button | escape }}</a>
+          </div>
+        {%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if s.review_quote != blank -%}
+    <section class="vant-xl__part vant-xl__review" aria-label="Customer review">
+      <div class="vant-xl__wrap">
+        <blockquote class="vant-xl__quote">
+          <p>“{{ s.review_quote | escape }}”</p>
+          {%- if s.review_by != blank -%}<footer>{{ s.review_by | escape }}</footer>{%- endif -%}
+        </blockquote>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if s.step_1 != blank -%}
+    <section class="vant-xl__part vant-xl__how" aria-labelledby="vant-xl-how-{{ section.id }}">
+      <div class="vant-xl__wrap">
+        <div class="vant-xl__head">
+          {%- if s.how_heading != blank -%}<h2 class="vant-xl__h2" id="vant-xl-how-{{ section.id }}">{{ s.how_heading | escape }}</h2>{%- endif -%}
+        </div>
+        <ol class="vant-xl__steps" role="list">
+          <li><span class="vant-xl__num" aria-hidden="true">1</span><span>{{ s.step_1 | escape }}</span></li>
+          {%- if s.step_2 != blank -%}<li><span class="vant-xl__num" aria-hidden="true">2</span><span>{{ s.step_2 | escape }}</span></li>{%- endif -%}
+          {%- if s.step_3 != blank -%}<li><span class="vant-xl__num" aria-hidden="true">3</span><span>{{ s.step_3 | escape }}</span></li>{%- endif -%}
+        </ol>
+        {%- if s.small_print != blank -%}<p class="vant-xl__small">{{ s.small_print | escape }}</p>{%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if s.close_heading != blank -%}
+    <section class="vant-xl__part vant-xl__close" aria-labelledby="vant-xl-close-{{ section.id }}">
+      <div class="vant-xl__wrap vant-xl__close-inner">
+        {%- if s.close_label != blank -%}<p class="vant-xl__close-label">{{ s.close_label | escape }}</p>{%- endif -%}
+        <h2 class="vant-xl__close-h" id="vant-xl-close-{{ section.id }}">{{ s.close_heading | escape }}</h2>
+        {%- if s.close_text != blank -%}<p class="vant-xl__close-text">{{ s.close_text | escape }}</p>{%- endif -%}
+        <div class="vant-xl__close-buttons">
+          {%- if s.close_button != blank -%}<a class="vant-xl__btn vant-xl__btn--gold" href="{{ shop_url }}">{{ s.close_button | escape }}</a>{%- endif -%}
+          {%- if s.close_button2 != blank -%}<a class="vant-xl__btn vant-xl__btn--outline" href="{{ swatch_url }}">{{ s.close_button2 | escape }}</a>{%- endif -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if s.strip_1 != blank or s.strip_2 != blank or s.strip_3 != blank -%}
+    <div class="vant-xl__strip">
+      {%- if s.strip_1 != blank -%}<span>{{ s.strip_1 | escape }}</span>{%- endif -%}
+      {%- if s.strip_2 != blank -%}<span class="vant-xl__strip-merry">{{ s.strip_2 | escape }}</span>{%- endif -%}
+      {%- if s.strip_3 != blank -%}<span>{{ s.strip_3 | escape }}</span>{%- endif -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .vant-xl {
+    color: #12362b;
+  }
+
+  .vant-xl__part {
+    padding-block: 72px;
+  }
+
+  .vant-xl__wrap {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 48px);
+    box-sizing: border-box;
+  }
+
+  .vant-xl__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  .vant-xl .vant-xl__h2 {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1.15;
+    color: #12362b;
+  }
+
+  .vant-xl__lead {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+
+  .vant-xl .vant-xl__head--light .vant-xl__h2,
+  .vant-xl__head--light .vant-xl__lead {
+    color: #fbf7ee;
+  }
+
+  .vant-xl__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .vant-xl__grid > li {
+    min-width: 0;
+    display: flex;
+  }
+
+  .vant-xl__grid > li > a {
+    flex: 1;
+  }
+
+  /* Colour cards */
+  .vant-xl__colour {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .vant-xl__colour-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f4ead0;
+    border: 1px solid #e6d7ae;
+  }
+
+  .vant-xl__colour-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .vant-xl__colour:hover .vant-xl__colour-media img {
+    transform: scale(1.04);
+  }
+
+  .vant-xl__colour-name {
+    margin-top: 8px;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .vant-xl__colour-link {
+    font-size: 15px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Swatch box */
+  .vant-xl__swatch {
+    margin-top: 48px;
+    padding: 28px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+    background: #f4ead0;
+    border: 2px dashed #b8862b;
+    text-align: center;
+  }
+
+  .vant-xl__swatch-title {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  /* Buttons: gold, green and gold outline. The only red button on the screen
+     is the header's "Order swatches". */
+  .vant-xl__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 30px;
+    box-sizing: border-box;
+    border: 2px solid transparent;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .vant-xl__btn--green {
+    background: #0f3d2e;
+    border-color: #0f3d2e;
+    color: #fbf7ee;
+  }
+
+  .vant-xl__btn--green:hover {
+    background: #175540;
+    border-color: #175540;
+  }
+
+  .vant-xl__btn--gold {
+    background: #f0d595;
+    border-color: #f0d595;
+    color: #0f3d2e;
+  }
+
+  .vant-xl__btn--gold:hover {
+    background: #f6e3b4;
+    border-color: #f6e3b4;
+  }
+
+  .vant-xl__btn--outline {
+    border-color: #f0d595;
+    color: #f0d595;
+  }
+
+  .vant-xl__btn--outline:hover {
+    background: rgb(240 213 149 / 0.12);
+  }
+
+  .vant-xl__btn:focus-visible {
+    outline: 2px solid #b8862b;
+    outline-offset: 3px;
+  }
+
+  .vant-xl__center {
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  /* Ready-made layouts, on deep green */
+  .vant-xl__layouts {
+    background: #0f3d2e;
+  }
+
+  /* Gold offer tag on each layout card (this page only) */
+  .vant-xl .vant-lc__xtag {
+    align-self: flex-start;
+    display: inline-block;
+    background: #f0d595;
+    color: #0f3d2e;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+  }
+
+  /* Review */
+  .vant-xl__review {
+    background: #f4ead0;
+    padding-block: 56px;
+  }
+
+  .vant-xl__quote {
+    margin: 0 auto;
+    max-width: 760px;
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+
+  .vant-xl__quote p {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1.35;
+    color: #12362b;
+  }
+
+  .vant-xl__quote footer {
+    margin-top: 16px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* How the offer works */
+  .vant-xl__steps {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .vant-xl__steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .vant-xl__num {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #0f3d2e;
+    color: #f0d595;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: 24px;
+  }
+
+  .vant-xl__small {
+    margin: 36px auto 0;
+    max-width: 70ch;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #4d6259;
+  }
+
+  /* Closing section */
+  .vant-xl__close {
+    background: #0f3d2e;
+    color: #fbf7ee;
+  }
+
+  .vant-xl__close-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .vant-xl__close-label {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-style: italic;
+    font-size: 26px;
+    color: #f0d595;
+  }
+
+  .vant-xl .vant-xl__close-h {
+    margin: 0;
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-weight: 700;
+    font-size: clamp(44px, 6vw, 72px);
+    line-height: 1.05;
+    color: #fbf7ee;
+  }
+
+  .vant-xl__close-text {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .vant-xl__close-buttons {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  /* Closing strip */
+  .vant-xl__strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 36px;
+    padding: 16px 20px;
+    background: #7a1c22;
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .vant-xl__strip-merry {
+    font-family: var(--vant-sale-serif, Georgia, serif);
+    font-style: italic;
+    font-size: 20px;
+    color: #f0d595;
+  }
+
+  @media screen and (max-width: 989px) {
+    .vant-xl__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-xl__part {
+      padding-block: 48px;
+    }
+
+    .vant-xl__review {
+      padding-block: 40px;
+    }
+
+    .vant-xl__head {
+      margin-bottom: 28px;
+    }
+
+    .vant-xl .vant-xl__h2 {
+      font-size: 30px;
+    }
+
+    .vant-xl__lead {
+      font-size: 16px;
+    }
+
+    .vant-xl__grid {
+      gap: 14px;
+    }
+
+    .vant-xl__colour-name {
+      font-size: 18px;
+    }
+
+    .vant-xl__colour-link {
+      font-size: 14px;
+    }
+
+    .vant-xl__swatch {
+      margin-top: 32px;
+      flex-direction: column;
+    }
+
+    .vant-xl__swatch-title {
+      font-size: 21px;
+    }
+
+    .vant-xl__btn {
+      width: 100%;
+      padding: 0 16px;
+    }
+
+    .vant-xl__quote p {
+      font-size: 23px;
+    }
+
+    .vant-xl__steps {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+
+    .vant-xl__steps li {
+      flex-direction: row;
+      text-align: start;
+      gap: 16px;
+    }
+
+    .vant-xl__num {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+    }
+
+    .vant-xl__small {
+      margin-top: 28px;
+      text-align: start;
+    }
+
+    .vant-xl__close-buttons {
+      width: 100%;
+    }
+
+    .vant-xl__strip {
+      flex-direction: column;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Vänt Christmas landing",
+  "tag": "section",
+  "class": "vant-xl-section",
+  "settings": [
+    { "type": "url", "id": "shop_link", "label": "Where the shop buttons go" },
+    { "type": "url", "id": "swatch_link", "label": "Where the swatch buttons go" },
+    { "type": "header", "content": "The Christmas colours" },
+    { "type": "text", "id": "colours_heading", "label": "Heading", "default": "The Christmas colours" },
+    { "type": "text", "id": "colours_text", "label": "Text", "default": "Four fabrics made for winter. Soft, rich and in stock." },
+    { "type": "product", "id": "colour_product", "label": "Product to borrow colour photos from", "info": "Used for any colour card without its own photo." },
+    { "type": "text", "id": "swatch_heading", "label": "Swatch box heading", "default": "Not sure of the colour?" },
+    { "type": "text", "id": "swatch_button", "label": "Swatch box button", "default": "Order fabric swatches" },
+    { "type": "header", "content": "Finished headboard walls" },
+    { "type": "text", "id": "layouts_heading", "label": "Heading", "default": "Finished headboard walls" },
+    { "type": "text", "id": "layouts_text", "label": "Text", "default": "Choose a ready-made layout for your bed. Every one is 20% off with the code." },
+    { "type": "text", "id": "layouts_tag", "label": "Tag on each layout", "default": "20% off with code" },
+    { "type": "text", "id": "layouts_button", "label": "Button", "default": "See all ready-made layouts" },
+    { "type": "header", "content": "Customer review" },
+    { "type": "text", "id": "review_quote", "label": "Review", "default": "Gorgeous Panels, they changed my bedroom completely." },
+    { "type": "text", "id": "review_by", "label": "Who said it", "default": "Stacie P. · Customer review" },
+    { "type": "header", "content": "How the offer works" },
+    { "type": "text", "id": "how_heading", "label": "Heading", "default": "How the offer works" },
+    { "type": "text", "id": "step_1", "label": "Step 1", "default": "Add anything to your basket." },
+    { "type": "text", "id": "step_2", "label": "Step 2", "default": "Enter CHRISTMAS20 at checkout." },
+    { "type": "text", "id": "step_3", "label": "Step 3", "default": "20% comes off your order." },
+    { "type": "text", "id": "small_print", "label": "Small print", "default": "Ends 24 December 2026, 23:59. Can't be combined with other codes. Doesn't apply to fabric swatches or wood samples." },
+    { "type": "header", "content": "Closing section" },
+    { "type": "text", "id": "close_label", "label": "Label", "default": "The Christmas Sale" },
+    { "type": "text", "id": "close_heading", "label": "Heading", "default": "20% off sitewide" },
+    { "type": "text", "id": "close_text", "label": "Text", "default": "Use code CHRISTMAS20 at checkout. Ends 24 December." },
+    { "type": "text", "id": "close_button", "label": "Button", "default": "Shop the Christmas Sale" },
+    { "type": "text", "id": "close_button2", "label": "Second button", "default": "Order swatches" },
+    { "type": "header", "content": "Closing strip" },
+    { "type": "text", "id": "strip_1", "label": "Left", "default": "Free delivery across Great Britain" },
+    { "type": "text", "id": "strip_2", "label": "Middle", "default": "Merry Christmas from Vänt UK" },
+    { "type": "text", "id": "strip_3", "label": "Right", "default": "Panels lock onto a rail, no glue on your walls" }
+  ],
+  "blocks": [
+    {
+      "type": "colour",
+      "name": "Colour card",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Name shown", "default": "Velvet Emerald" },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Leave empty to borrow the product's photo of this colour." },
+        { "type": "text", "id": "fabric", "label": "Fabric (exactly as on the product)", "default": "Velvet" },
+        { "type": "text", "id": "colour", "label": "Colour (exactly as on the product)", "default": "Emerald Green" },
+        { "type": "url", "id": "link", "label": "Link (optional)" }
+      ]
+    },
+    {
+      "type": "layout",
+      "name": "Layout card",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Layout" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Vänt Christmas landing" }
+  ]
+}
+{% endschema %}

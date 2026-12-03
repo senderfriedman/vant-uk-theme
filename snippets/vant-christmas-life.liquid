@@ -16,9 +16,22 @@
   {% render 'vant-christmas-life', part: 'styles' %}
   {% render 'vant-christmas-life' %}
 {%- enddoc -%}
-{%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
+{%- liquid
+  assign xmas_on = false
+  if settings.vant_bf_on and settings.vant_sale_style == 'christmas'
+    assign xmas_on = true
+  endif
+  # The Christmas landing page gets the snow and decorations before the sale is
+  # on across the site. It has its own closing strip, so no ribbon or footer strip.
+  assign xmas_landing = false
+  if template.name == 'page' and template.suffix == 'christmas'
+    assign xmas_landing = true
+    assign xmas_on = true
+  endif
+-%}
+{%- if xmas_on -%}
   {%- if part == 'ribbon' -%}
-    {%- if settings.vant_xmas_ribbon and template.name != 'index' -%}
+    {%- if settings.vant_xmas_ribbon and template.name != 'index' and xmas_landing == false -%}
       {% render 'vant-sale-serif' %}
       <div class="vant-xmas-ribbon">
         <svg class="vant-xmas-ribbon__baubles vant-xmas-ribbon__baubles--start" aria-hidden="true" focusable="false" viewBox="0 0 240 72">
@@ -42,7 +55,7 @@
       </div>
     {%- endif -%}
   {%- elsif part == 'footer' -%}
-    {%- if settings.vant_xmas_colours -%}
+    {%- if settings.vant_xmas_colours and xmas_landing == false -%}
       {% render 'vant-sale-serif' %}
       <div class="vant-xmas-strip">
         {% render 'vant-sale-star', size: 14 %}

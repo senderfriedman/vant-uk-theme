@@ -3,10 +3,21 @@
   and sets --vant-sale-serif. Outputs nothing unless the sale switch is on and
   the Christmas look is chosen. Safe to render more than once.
 
+  @param {boolean} [force] - Load the serif even when the sale switch is off (the Christmas landing page).
+
   @example
   {% render 'vant-sale-serif' %}
 {%- enddoc -%}
-{%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
+{%- liquid
+  assign serif_on = false
+  if settings.vant_bf_on and settings.vant_sale_style == 'christmas'
+    assign serif_on = true
+  endif
+  if force
+    assign serif_on = true
+  endif
+-%}
+{%- if serif_on -%}
   {%- liquid
     assign serif = settings.vant_sale_serif
     assign serif_regular = serif | font_modify: 'weight', '400'

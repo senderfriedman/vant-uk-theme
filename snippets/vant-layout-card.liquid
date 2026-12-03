@@ -5,6 +5,7 @@
   @param {string} [badge] - Badge text
   @param {string} [wider_label] - Tag for layouts wider than the bed (empty hides it)
   @param {string} [sizes] - sizes attribute for the image
+  @param {string} [tag] - Offer tag shown on the card whatever the sale switch says (Christmas landing page)
 {%- enddoc -%}
 {%- liquid
   capture facts
@@ -48,7 +49,7 @@
       </span>
     {%- endif -%}
     {%- if f[2] != blank -%}<span class="vant-lc__name">{{ f[2] }}</span>{%- endif -%}
-    {% render 'vant-bf-tag' %}
+    {%- if tag != blank -%}<span class="vant-lc__xtag">{{ tag | escape }}</span>{%- else -%}{% render 'vant-bf-tag' %}{%- endif -%}
     <span class="vant-lc__foot">
       <span class="vant-lc__price">{% if product.price_varies %}from {% endif %}{{ product.price_min | money_without_trailing_zeros }}</span>
       <span class="vant-lc__go">{% render 'vant-arrow' %}</span>

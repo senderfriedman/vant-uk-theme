@@ -10,11 +10,30 @@
   <!-- First section on the home page, above the usual hero -->
 {% endcomment %}
 
-{%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
+{%- liquid
+  assign xh = false
+  if settings.vant_bf_on and settings.vant_sale_style == 'christmas'
+    assign xh = true
+  endif
+  if section.settings.force_christmas
+    assign xh = true
+  endif
+-%}
+{%- if xh -%}
   {% render 'vant-base' %}
-  {% render 'vant-sale-serif' %}
+  {% render 'vant-sale-serif', force: section.settings.force_christmas %}
   {%- assign photo = section.settings.image -%}
-  <div class="vant-xh">
+  {%- comment -%} The landing page carries its own sale bar until the sale bar is on across the site. {%- endcomment -%}
+  {%- if section.settings.force_christmas and settings.vant_bf_on == false and section.settings.page_bar_message != blank -%}
+    <div class="vant-xh-bar">
+      {% render 'vant-sale-star', size: 12 %}
+      {%- if section.settings.page_bar_label != blank -%}<span class="vant-xh-bar__label">{{ section.settings.page_bar_label | escape }}</span>{%- endif -%}
+      <span>{{ section.settings.page_bar_message | escape }}</span>
+      {%- if section.settings.page_bar_message2 != blank -%}<span class="vant-xh-bar__extra">{{ section.settings.page_bar_message2 | escape }}</span>{%- endif -%}
+      {% render 'vant-sale-star', size: 12 %}
+    </div>
+  {%- endif -%}
+  <div class="vant-xh{% if section.settings.force_christmas %} vant-xh--landing{% endif %}">
     {%- comment -%} Baubles and stars hanging from the top edge. Decoration only. {%- endcomment -%}
     <svg class="vant-xh__baubles" aria-hidden="true" focusable="false" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMin slice">
       <g class="vant-xh__bauble" style="transform-origin:90px 0;--d:0.0s"><line x1="90" y1="0" x2="90" y2="70" stroke="#F0D595" stroke-width="1.5"/><circle cx="90" cy="88" r="18" fill="#C8232C"/></g>
@@ -306,6 +325,43 @@
     to { transform: rotate(3deg); }
   }
 
+  @keyframes vant-twinkle {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.7); }
+  }
+
+  /* Landing page only: italics are allowed there, and it has its own sale bar. */
+  .vant-xh--landing .vant-xh__eyebrow {
+    font-style: italic;
+  }
+
+  .vant-xh-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 18px;
+    padding: 10px 16px;
+    background: #7a1c22;
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .vant-xh-bar__label {
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-xh-bar .vant-sale-star,
+    .vant-xh-bar__extra {
+      display: none;
+    }
+  }
+
   .vant-xh__inner {
     position: relative;
     display: flex;
@@ -587,6 +643,29 @@
     {
       "type": "header",
       "content": "Christmas look only"
+    },
+    {
+      "type": "checkbox",
+      "id": "force_christmas",
+      "label": "Always show the Christmas look",
+      "info": "For the Christmas landing page: shows this hero even when the sale switch is off.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "page_bar_label",
+      "label": "Landing page sale bar: label",
+      "info": "This bar shows above the hero only on a page with the switch above on, and only until the sale bar is on across the site."
+    },
+    {
+      "type": "text",
+      "id": "page_bar_message",
+      "label": "Landing page sale bar: line 1"
+    },
+    {
+      "type": "text",
+      "id": "page_bar_message2",
+      "label": "Landing page sale bar: line 2"
     },
     {
       "type": "text",
