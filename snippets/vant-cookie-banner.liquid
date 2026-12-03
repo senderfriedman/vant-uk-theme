@@ -1,9 +1,14 @@
 {%- doc -%}
   Safety net for Shopify's cookie banner. The banner is switched on in
   Settings > Customer privacy, but on this theme it does not open by itself.
-  When Shopify says a banner is due for this visitor and none has appeared, this
-  asks Shopify's own banner to show. Same banner, same choices; nothing is decided
-  for the visitor. Does nothing in the theme editor.
+  When Shopify says a banner is due for this visitor and they have not answered
+  one yet, this asks Shopify's own banner to show. Same banner, same choices;
+  nothing is decided for the visitor. Does nothing in the theme editor.
+
+  Shopify keeps reporting "banner due" on this shop even after a choice is made,
+  so the visitor's answer is also remembered here (one flag in the browser, which
+  records only that they answered, not what they chose). Without it the banner
+  would come back on every page.
   Rendered once in layout/theme.liquid, just before </body>.
 
   @example
@@ -12,14 +17,48 @@
 {%- unless request.design_mode -%}
   <script>
     (function () {
+      var ANSWERED_KEY = 'vant_cookie_banner_answered';
       var tries = 0;
 
+      function answered() {
+        try {
+          return window.localStorage.getItem(ANSWERED_KEY) === '1';
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function markAnswered() {
+        try {
+          window.localStorage.setItem(ANSWERED_KEY, '1');
+        } catch (error) {}
+      }
+
+      // Shopify announces every choice made through its banner or preferences
+      document.addEventListener('visitorConsentCollected', markAnswered);
+
+      // Belt and braces: the Accept, Decline and Save buttons themselves
+      document.addEventListener(
+        'click',
+        function (event) {
+          var button = event.target && event.target.closest ? event.target.closest('button[id^="shopify-pc__"]') : null;
+          if (button && /accept|decline|save/.test(button.id)) markAnswered();
+        },
+        true
+      );
+
       function showIfDue() {
+        if (answered()) return true;
         if (document.getElementById('shopify-pc__banner')) return true;
         var privacy = window.Shopify && window.Shopify.customerPrivacy;
         var banner = window.privacyBanner;
         if (!privacy || typeof privacy.shouldShowBanner !== 'function') return false;
-        if (!privacy.shouldShowBanner()) return true; // already decided, or not needed in this region
+        if (!privacy.shouldShowBanner()) return true; // not needed in this region
+        var consent = typeof privacy.currentVisitorConsent === 'function' ? privacy.currentVisitorConsent() : null;
+        if (consent && (consent.marketing === 'yes' || consent.analytics === 'yes')) {
+          markAnswered(); // accepted before this safety net existed
+          return true;
+        }
         if (!banner || typeof banner.showBanner !== 'function') return false;
         banner.showBanner();
         return true;
