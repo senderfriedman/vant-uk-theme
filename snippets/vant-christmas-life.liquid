@@ -209,9 +209,13 @@
       /* The light beige Vänt section backgrounds become a pale gold. */
       html .shopify-section .vant-section.section[style*='#F5F3F1' i],
       html .shopify-section .vant-section.section[style*='#F1ECE8' i],
-      .vant-vf[style*='#F5F3F1' i],
       .vant-fabf[style*='#F1ECE8' i] {
         background-color: #f8f0de;
+      }
+
+      /* This box sets its colour inline, so it needs !important to change. */
+      .vant-vf[style*='#F5F3F1' i] {
+        background: #f8f0de !important;
       }
 
       /* A small gold star after each section heading. */
