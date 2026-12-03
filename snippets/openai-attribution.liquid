@@ -1,13 +1,16 @@
 {%- doc -%}
   OpenAI / ChatGPT Ads attribution. When a visitor arrives with ?oppref=... in
-  the address and has allowed both marketing and analytics cookies, the click ID
-  is saved on the Shopify cart as two private attributes:
+  the address and allows both marketing and analytics cookies, the click ID is
+  saved on the Shopify cart as two private attributes:
     __openai_oppref              the click ID
     __openai_oppref_expires_at   30 days from the click (date stamp only)
   Shopify Flow reads these from the order and reports the purchase to OpenAI.
   This snippet sends no purchase events itself.
-  Nothing is stored in the browser before consent: if the visitor leaves the
-  landing page without accepting, the click ID is not kept.
+
+  Until the visitor answers the cookie banner, the click ID is held in this
+  browser tab only (session storage), so it can still be saved if they accept on
+  a later page. It is sent nowhere while it waits, it is deleted if they decline,
+  and it disappears when the tab is closed.
   Rendered once in layout/theme.liquid, just before </body>.
 
   @example
@@ -15,20 +18,53 @@
 {%- enddoc -%}
 <script>
   (function () {
-    var oppref = new URLSearchParams(window.location.search).get('oppref');
-    if (!oppref) return;
-    oppref = oppref.slice(0, 500);
-
+    var PENDING_KEY = 'vant_openai_oppref_pending';
     var SAVED_KEY = 'vant_openai_oppref_saved';
-    var expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-    var saving = false;
-    var saved = false;
+    var THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
-    // Written only after consent and a successful save, so a reload of the
-    // same landing address does not send the same ID again.
-    try {
-      saved = window.sessionStorage.getItem(SAVED_KEY) === oppref;
-    } catch (error) {}
+    function read(key) {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function write(key, value) {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch (error) {}
+    }
+
+    function drop(key) {
+      try {
+        window.sessionStorage.removeItem(key);
+      } catch (error) {}
+    }
+
+    // A click ID in the address is a new click; otherwise use one still waiting
+    // from an earlier page in this tab.
+    var pending = null;
+    var fromAddress = new URLSearchParams(window.location.search).get('oppref');
+    if (fromAddress) {
+      pending = { id: fromAddress.slice(0, 500), expiresAt: new Date(Date.now() + THIRTY_DAYS).toISOString() };
+      if (read(SAVED_KEY) !== pending.id) write(PENDING_KEY, JSON.stringify(pending));
+    } else {
+      try {
+        pending = JSON.parse(read(PENDING_KEY) || 'null');
+      } catch (error) {
+        pending = null;
+      }
+    }
+
+    if (!pending || !pending.id) return;
+    if (read(SAVED_KEY) === pending.id) {
+      drop(PENDING_KEY); // already on the cart in this visit
+      return;
+    }
+
+    var saving = false;
+    var done = false;
 
     function privacyApi() {
       return (window.Shopify && window.Shopify.customerPrivacy) || null;
@@ -41,7 +77,7 @@
     }
 
     function saveAttributionToCart() {
-      if (saved || saving || !consentAllowsAttribution()) return;
+      if (done || saving || !consentAllowsAttribution()) return;
       saving = true;
 
       var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
@@ -53,31 +89,36 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           attributes: {
-            __openai_oppref: oppref,
-            __openai_oppref_expires_at: expiresAt,
+            __openai_oppref: pending.id,
+            __openai_oppref_expires_at: pending.expiresAt,
           },
         }),
       })
         .then(function (response) {
           saving = false;
           if (!response.ok) return;
-          saved = true;
-          try {
-            window.sessionStorage.setItem(SAVED_KEY, oppref);
-          } catch (error) {}
+          done = true;
+          write(SAVED_KEY, pending.id);
+          drop(PENDING_KEY);
         })
         .catch(function () {
           saving = false;
         });
     }
 
-    // Consent given on this page, now or later
-    document.addEventListener('visitorConsentCollected', function () {
+    // The visitor answers the cookie banner on this page
+    document.addEventListener('visitorConsentCollected', function (event) {
+      var detail = event.detail || {};
+      if (detail.marketingAllowed === false || detail.analyticsAllowed === false) {
+        done = true; // declined: forget the click ID
+        drop(PENDING_KEY);
+        return;
+      }
       saveAttributionToCart();
     });
 
-    // Consent already given on an earlier visit: ask Shopify for its consent
-    // tool rather than hoping it has loaded
+    // Consent already given earlier: ask Shopify for its consent tool rather
+    // than hoping it has loaded
     if (privacyApi()) {
       saveAttributionToCart();
     } else if (window.Shopify && typeof window.Shopify.loadFeatures === 'function') {
