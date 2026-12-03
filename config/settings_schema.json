@@ -2235,8 +2235,14 @@
         "label": "Sale look",
         "info": "Changes the colours of the sale bar, home page sale hero and offer bands.",
         "options": [
-          { "value": "black", "label": "Black Friday (black)" },
-          { "value": "christmas", "label": "Christmas (green, red and gold)" }
+          {
+            "value": "black",
+            "label": "Black Friday (black)"
+          },
+          {
+            "value": "christmas",
+            "label": "Christmas (green, red and gold)"
+          }
         ],
         "default": "black"
       },
