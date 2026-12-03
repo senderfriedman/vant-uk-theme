@@ -134,23 +134,35 @@
         }
       }
 
+      /* Phones: one tidy line under the sale name, and the baubles sit fully
+         inside the edges instead of being cut off. */
       @media screen and (max-width: 749px) {
         .vant-xmas-ribbon {
           min-height: 60px;
-          padding: 10px 60px;
+          padding: 10px 46px;
         }
 
         .vant-xmas-ribbon__baubles {
-          width: 110px;
-          height: 60px;
+          width: 100px;
+          height: 30px;
         }
 
         .vant-xmas-ribbon__baubles--start {
-          inset-inline-start: -40px;
+          inset-inline-start: -8px;
         }
 
         .vant-xmas-ribbon__baubles--end {
-          inset-inline-end: -40px;
+          inset-inline-end: -8px;
+        }
+
+        .vant-xmas-ribbon .vant-xmas-spark {
+          display: none;
+        }
+
+        .vant-xmas-ribbon__text {
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
         }
 
         .vant-xmas-ribbon__name {
@@ -159,7 +171,8 @@
 
         .vant-xmas-ribbon__line {
           font-size: 12px;
-          letter-spacing: 0.16em;
+          letter-spacing: 0.06em;
+          text-wrap: balance;
         }
       }
 
@@ -278,9 +291,15 @@
           var flakes = [];
           var w = 0, h = 0, ratio = 1, running = true, last = 0;
 
+          /* Phone browsers change the window height all the time while scrolling
+             (the address bar slides away). Only rebuild when the width changes or
+             the window gets taller, so the snow never flickers or restarts. */
           function size() {
+            var nw = window.innerWidth, nh = window.innerHeight;
+            if (nw === w && nh <= h) return;
             ratio = Math.min(window.devicePixelRatio || 1, 2);
-            w = window.innerWidth; h = window.innerHeight;
+            h = nw === w ? Math.max(h, nh) : nh; w = nw;
+            canvas.style.height = h + 'px';
             canvas.width = w * ratio; canvas.height = h * ratio;
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
             var count = w < 750 ? 18 : 40;
@@ -304,6 +323,8 @@
             var dt = last ? Math.min((t - last) / 16.7, 3) : 1;
             last = t;
             ctx.clearRect(0, 0, w, h);
+            ctx.shadowColor = 'rgba(15,61,46,0.35)';
+            ctx.shadowBlur = 2;
             for (var i = 0; i < flakes.length; i++) {
               var f = flakes[i];
               f.y += f.speed * dt;
@@ -313,8 +334,6 @@
               ctx.beginPath();
               ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
               ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
-              ctx.shadowColor = 'rgba(15,61,46,0.35)';
-              ctx.shadowBlur = 2;
               ctx.fill();
             }
             requestAnimationFrame(frame);
