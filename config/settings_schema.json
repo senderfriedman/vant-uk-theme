@@ -2306,6 +2306,13 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "vant_bf_show_page_note",
+        "label": "Show the offer line under the price on product pages",
+        "info": "Uses the offer note text below. Shows even when the card tags are off.",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "vant_bf_tag",
         "label": "Tag on product cards",
