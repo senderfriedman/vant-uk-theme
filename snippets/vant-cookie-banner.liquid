@@ -1,0 +1,39 @@
+{%- doc -%}
+  Safety net for Shopify's cookie banner. The banner is switched on in
+  Settings > Customer privacy, but on this theme it does not open by itself.
+  When Shopify says a banner is due for this visitor and none has appeared, this
+  asks Shopify's own banner to show. Same banner, same choices; nothing is decided
+  for the visitor. Does nothing in the theme editor.
+  Rendered once in layout/theme.liquid, just before </body>.
+
+  @example
+  {% render 'vant-cookie-banner' %}
+{%- enddoc -%}
+{%- unless request.design_mode -%}
+  <script>
+    (function () {
+      var tries = 0;
+
+      function showIfDue() {
+        if (document.getElementById('shopify-pc__banner')) return true;
+        var privacy = window.Shopify && window.Shopify.customerPrivacy;
+        var banner = window.privacyBanner;
+        if (!privacy || typeof privacy.shouldShowBanner !== 'function') return false;
+        if (!privacy.shouldShowBanner()) return true; // already decided, or not needed in this region
+        if (!banner || typeof banner.showBanner !== 'function') return false;
+        banner.showBanner();
+        return true;
+      }
+
+      function start() {
+        var timer = setInterval(function () {
+          tries += 1;
+          if (showIfDue() || tries >= 20) clearInterval(timer);
+        }, 500);
+      }
+
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start);
+    })();
+  </script>
+{%- endunless -%}
