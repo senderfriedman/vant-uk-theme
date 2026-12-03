@@ -496,9 +496,12 @@
       font-size: 15px;
     }
 
+    /* Phones: the frame takes the photo's own shape (4:3), so the whole
+       room shows instead of a cropped, zoomed-in slice. */
     .vant-xh__photo {
       flex-basis: 100%;
-      height: 280px;
+      height: auto;
+      aspect-ratio: 4 / 3;
     }
 
     .vant-xh__ribbon--v {
