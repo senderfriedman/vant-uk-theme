@@ -6,7 +6,7 @@
  * that one value on the <shopify-chat> element, nothing else:
  * 1. Bottom bars (the swatch tray, the Add to basket bar on product pages, the
  *    theme's sticky add-to-cart bar): the Chat button is kept above them.
- * 2. Christmas hero buttons: while the Chat button would sit on top of one, it
+ * 2. Christmas hero buttons and the code box: while the Chat button would sit on top of one, it
  *    drops to the bottom corner, or rises above the buttons if the corner is
  *    covered too. It returns to its usual place once the buttons scroll past.
  */
@@ -16,7 +16,7 @@
 
   const PHONE = window.matchMedia('(max-width: 749px)');
   const BARS = '.vant-pdp__bar, .vant-sp__tray, .sticky-add-to-cart__bar';
-  const KEEP_CLEAR = '.vant-xh__button';
+  const KEEP_CLEAR = '.vant-xh__button, .vant-xh__code';
   const OFFSET = '--shopify-chat-activator-offset';
   const GAP = 8;
   const LOW = 16; // the bottom corner
