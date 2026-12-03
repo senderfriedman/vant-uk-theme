@@ -3,14 +3,23 @@
   the address and allows both marketing and analytics cookies, the click ID is
   saved on the Shopify cart as two private attributes:
     __openai_oppref              the click ID
-    __openai_oppref_expires_at   30 days from the click (date stamp only)
+    __openai_oppref_expires_at   30 days from the click
   Shopify Flow reads these from the order and reports the purchase to OpenAI.
   This snippet sends no purchase events itself.
 
-  Until the visitor answers the cookie banner, the click ID is held in this
-  browser tab only (session storage), so it can still be saved if they accept on
-  a later page. It is sent nowhere while it waits, it is deleted if they decline,
-  and it disappears when the tab is closed.
+  Rules it keeps:
+  - Before the cookie banner is answered, the click ID waits in this browser tab
+    only (session storage). It is sent nowhere while it waits and is deleted if
+    the visitor declines.
+  - Once saved, a small record (the ID, its expiry and which cart it is on) is
+    kept in the browser so the script knows the state of the cart without asking
+    Shopify on every page. Private cart attributes cannot be read back.
+  - If Shopify gives the visitor a new cart, the same ID is saved to it again,
+    with its original expiry.
+  - If consent is withdrawn, or the ID has expired, the attributes are cleared
+    from the cart and the record is deleted. An expired ID is never saved.
+  - A newer click replaces an older one. The same click is never sent twice to
+    the same cart.
   Rendered once in layout/theme.liquid, just before </body>.
 
   @example
@@ -18,53 +27,99 @@
 {%- enddoc -%}
 <script>
   (function () {
-    var PENDING_KEY = 'vant_openai_oppref_pending';
-    var SAVED_KEY = 'vant_openai_oppref_saved';
+    var PENDING_KEY = 'vant_openai_oppref_pending'; // session storage: waiting for consent
+    var SAVED_KEY = 'vant_openai_oppref_on_cart'; // local storage: what is on the cart
     var THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
 
-    function read(key) {
+    function store(kind) {
       try {
-        return window.sessionStorage.getItem(key);
+        return kind === 'local' ? window.localStorage : window.sessionStorage;
       } catch (error) {
         return null;
       }
     }
 
-    function write(key, value) {
+    function readRecord(kind, key) {
       try {
-        window.sessionStorage.setItem(key, value);
+        return JSON.parse(store(kind).getItem(key) || 'null');
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function writeRecord(kind, key, value) {
+      try {
+        store(kind).setItem(key, JSON.stringify(value));
       } catch (error) {}
     }
 
-    function drop(key) {
+    function drop(kind, key) {
       try {
-        window.sessionStorage.removeItem(key);
+        store(kind).removeItem(key);
       } catch (error) {}
     }
 
-    // A click ID in the address is a new click; otherwise use one still waiting
-    // from an earlier page in this tab.
+    function hasId(record) {
+      return Boolean(record && typeof record.id === 'string' && record.id);
+    }
+
+    // An ID is usable only while its expiry date is in the future
+    function notExpired(record) {
+      var expires = hasId(record) ? Date.parse(record.expiresAt) : NaN;
+      return expires > Date.now();
+    }
+
+    // Which cart the browser holds now, from Shopify's own cart cookie (no request)
+    function currentCart() {
+      var match = document.cookie.match(/(?:^|;\s*)cart=([^;]+)/);
+      if (!match) return '';
+      try {
+        return decodeURIComponent(match[1]).split('?')[0];
+      } catch (error) {
+        return match[1].split('?')[0];
+      }
+    }
+
+    drop('session', 'vant_openai_oppref_saved'); // flag used by the first version
+
+    var saved = readRecord('local', SAVED_KEY);
     var pending = null;
+    var clearNeeded = false;
+    var busy = false;
+
     var fromAddress = new URLSearchParams(window.location.search).get('oppref');
     if (fromAddress) {
-      pending = { id: fromAddress.slice(0, 500), expiresAt: new Date(Date.now() + THIRTY_DAYS).toISOString() };
-      if (read(SAVED_KEY) !== pending.id) write(PENDING_KEY, JSON.stringify(pending));
+      fromAddress = fromAddress.slice(0, 500);
+      // The same click already on the cart is left alone; a new click replaces it
+      if (!(hasId(saved) && saved.id === fromAddress && notExpired(saved))) {
+        pending = { id: fromAddress, expiresAt: new Date(Date.now() + THIRTY_DAYS).toISOString() };
+        writeRecord('session', PENDING_KEY, pending);
+      }
     } else {
-      try {
-        pending = JSON.parse(read(PENDING_KEY) || 'null');
-      } catch (error) {
+      pending = readRecord('session', PENDING_KEY);
+      if (pending && !notExpired(pending)) {
+        drop('session', PENDING_KEY); // expired while waiting: never saved
         pending = null;
       }
     }
 
-    if (!pending || !pending.id) return;
-    if (read(SAVED_KEY) === pending.id) {
-      drop(PENDING_KEY); // already on the cart in this visit
-      return;
+    if (hasId(saved)) {
+      if (!notExpired(saved)) {
+        clearNeeded = true; // expired: take it off the cart
+      } else {
+        var cartNow = currentCart();
+        if (cartNow && saved.cart && cartNow !== saved.cart) {
+          // Shopify has given this visitor a new cart; the old one is gone
+          if (!pending) pending = { id: saved.id, expiresAt: saved.expiresAt };
+          drop('local', SAVED_KEY);
+          saved = null;
+        }
+      }
+    } else {
+      saved = null;
     }
 
-    var saving = false;
-    var done = false;
+    if (!pending && !saved) return;
 
     function privacyApi() {
       return (window.Shopify && window.Shopify.customerPrivacy) || null;
@@ -72,64 +127,106 @@
 
     function consentAllowsAttribution() {
       var privacy = privacyApi();
-      if (!privacy) return false;
-      return privacy.marketingAllowed() === true && privacy.analyticsProcessingAllowed() === true;
+      return Boolean(privacy) && privacy.marketingAllowed() === true && privacy.analyticsProcessingAllowed() === true;
     }
 
-    function saveAttributionToCart() {
-      if (done || saving || !consentAllowsAttribution()) return;
-      saving = true;
-
+    function updateCart(attributes) {
       var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-
-      fetch(root + 'cart/update.js', {
+      return fetch(root + 'cart/update.js', {
         method: 'POST',
         credentials: 'same-origin',
         keepalive: true,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          attributes: {
-            __openai_oppref: pending.id,
-            __openai_oppref_expires_at: pending.expiresAt,
-          },
-        }),
-      })
-        .then(function (response) {
-          saving = false;
-          if (!response.ok) return;
-          done = true;
-          write(SAVED_KEY, pending.id);
-          drop(PENDING_KEY);
-        })
-        .catch(function () {
-          saving = false;
-        });
-    }
-
-    // The visitor answers the cookie banner on this page
-    document.addEventListener('visitorConsentCollected', function (event) {
-      var detail = event.detail || {};
-      if (detail.marketingAllowed === false || detail.analyticsAllowed === false) {
-        done = true; // declined: forget the click ID
-        drop(PENDING_KEY);
-        return;
-      }
-      saveAttributionToCart();
-    });
-
-    // Consent already given earlier: ask Shopify for its consent tool rather
-    // than hoping it has loaded
-    if (privacyApi()) {
-      saveAttributionToCart();
-    } else if (window.Shopify && typeof window.Shopify.loadFeatures === 'function') {
-      window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function (error) {
-        if (!error) saveAttributionToCart();
+        body: JSON.stringify({ attributes: attributes }),
+      }).then(function (response) {
+        if (!response.ok) throw new Error('cart update failed');
+        return response.json();
       });
     }
 
-    // A failed save is tried again when the visitor comes back to the tab
+    function saveToCart() {
+      if (busy || !pending || !notExpired(pending) || !consentAllowsAttribution()) return;
+      busy = true;
+      var record = pending;
+      updateCart({ __openai_oppref: record.id, __openai_oppref_expires_at: record.expiresAt })
+        .then(function (cart) {
+          busy = false;
+          saved = {
+            id: record.id,
+            expiresAt: record.expiresAt,
+            cart: String((cart && cart.token) || '').split('?')[0] || currentCart(),
+          };
+          writeRecord('local', SAVED_KEY, saved);
+          drop('session', PENDING_KEY);
+          pending = null;
+          clearNeeded = false;
+        })
+        .catch(function () {
+          busy = false; // left waiting; tried again on the next page or when the tab is shown again
+        });
+    }
+
+    function clearFromCart() {
+      if (busy || !saved) return;
+      busy = true;
+      updateCart({ __openai_oppref: '', __openai_oppref_expires_at: '' })
+        .then(function () {
+          busy = false;
+          drop('local', SAVED_KEY);
+          saved = null;
+          clearNeeded = false;
+          check(); // a newer click may be waiting
+        })
+        .catch(function () {
+          busy = false; // record kept, so the clear is tried again on the next page
+        });
+    }
+
+    function forgetPending() {
+      drop('session', PENDING_KEY);
+      pending = null;
+    }
+
+    // Decide what, if anything, needs doing. Safe to call repeatedly.
+    function check() {
+      if (!privacyApi()) return; // Shopify's consent tool is not ready yet
+      if (pending && !notExpired(pending)) forgetPending();
+      if (saved && !notExpired(saved)) clearNeeded = true;
+
+      if (!consentAllowsAttribution()) {
+        // Something on the cart without consent means consent was withdrawn
+        if (saved) clearFromCart();
+        return;
+      }
+      if (saved && clearNeeded) {
+        clearFromCart();
+        return;
+      }
+      if (pending) saveToCart();
+    }
+
+    // The visitor answers, or changes, their cookie choice on this page
+    document.addEventListener('visitorConsentCollected', function (event) {
+      var detail = event.detail || {};
+      if (detail.marketingAllowed === false || detail.analyticsAllowed === false) {
+        forgetPending(); // declined or withdrawn: nothing may be saved
+        if (saved) clearFromCart();
+        return;
+      }
+      check();
+    });
+
+    if (privacyApi()) {
+      check();
+    } else if (window.Shopify && typeof window.Shopify.loadFeatures === 'function') {
+      window.Shopify.loadFeatures([{ name: 'consent-tracking-api', version: '0.1' }], function (error) {
+        if (!error) check();
+      });
+    }
+
+    // Anything that failed is tried again when the visitor comes back to the tab
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') saveAttributionToCart();
+      if (document.visibilityState === 'visible') check();
     });
   })();
 </script>
