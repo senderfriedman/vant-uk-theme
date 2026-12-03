@@ -1,0 +1,11 @@
+{%- doc -%}
+  Small four-point gold star used as decoration in the Christmas sale look.
+  Hidden from screen readers.
+
+  @param {number} [size] - Width and height in px. Default 14.
+  @param {string} [color] - Fill colour. Default gold #F0D595.
+
+  @example
+  {% render 'vant-sale-star', size: 12 %}
+{%- enddoc -%}
+<svg class="vant-sale-star" aria-hidden="true" focusable="false" width="{{ size | default: 14 }}" height="{{ size | default: 14 }}" viewBox="0 0 24 24"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z" fill="{{ color | default: '#F0D595' }}"/></svg>

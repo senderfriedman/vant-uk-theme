@@ -286,9 +286,9 @@
         <span data-vant-price>{{ current.price | money_without_trailing_zeros }}</span>
         {%- if unit != blank %} <span class="vant-pdp__unit">per {{ unit }}</span>{% endif -%}
       </p>
+      {% render 'vant-bf-tag', style: 'page' %}
 
       {%- for block in section.blocks -%}{%- if block.type == '@app' -%}{% render block %}{%- endif -%}{%- endfor -%}
-      {% render 'vant-bf-tag', style: 'page' %}
 
       {%- if s.intro != blank -%}<p class="vant-pdp__intro">{{ s.intro }}</p>{%- endif -%}
 

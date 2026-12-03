@@ -1,0 +1,78 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "vant-bf-hero",
+      "settings": {
+        "image": "shopify://shop_images/vant-christmas-hero-emerald.jpg",
+        "eyebrow": "The Christmas Sale",
+        "heading": "20% off",
+        "button_label": "Shop headboard walls",
+        "button_link": "shopify://collections/panels",
+        "caption": "",
+        "force_christmas": true,
+        "page_bar_label": "The Christmas Sale",
+        "page_bar_message": "20% off everything with code CHRISTMAS20",
+        "page_bar_message2": "Free delivery across Great Britain",
+        "subheading": "Sitewide",
+        "code_before": "Use code",
+        "code": "CHRISTMAS20",
+        "code_after": "",
+        "button2_label": "",
+        "button2_link": ""
+      }
+    },
+    "main": {
+      "type": "vant-christmas",
+      "blocks": {
+        "colour_emerald": {
+          "type": "colour",
+          "settings": { "title": "Velvet Emerald", "fabric": "Velvet", "colour": "Emerald Green", "link": "" }
+        },
+        "colour_ivory": {
+          "type": "colour",
+          "settings": { "title": "Velvet Ivory", "fabric": "Velvet", "colour": "Ivory", "link": "" }
+        },
+        "colour_silver": {
+          "type": "colour",
+          "settings": { "title": "Metallic Silver", "fabric": "Metallic", "colour": "Silver", "link": "" }
+        },
+        "colour_platinum": {
+          "type": "colour",
+          "settings": { "title": "Velvet Platinum Grey", "fabric": "Velvet", "colour": "Platinum Grey", "link": "" }
+        },
+        "layout_isabelle": { "type": "layout", "settings": { "product": "isabelle-layout-60-x-23" } },
+        "layout_philip": { "type": "layout", "settings": { "product": "philip-layout-78-x-23" } },
+        "layout_victoria": { "type": "layout", "settings": { "product": "victoria-layout-60-x-46" } },
+        "layout_george": { "type": "layout", "settings": { "product": "george-layout-138-x-23" } }
+      },
+      "block_order": [
+        "colour_emerald",
+        "colour_ivory",
+        "colour_silver",
+        "colour_platinum",
+        "layout_isabelle",
+        "layout_philip",
+        "layout_victoria",
+        "layout_george"
+      ],
+      "settings": {
+        "shop_link": "shopify://collections/panels",
+        "swatch_link": "shopify://collections/order-swatches",
+        "colour_product": "victoria-layout-60-x-46"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "main"
+  ]
+}

@@ -1,0 +1,366 @@
+{%- doc -%}
+  Sitewide Christmas touches for the Christmas sale look: falling snow, twinkling
+  stars, a shimmer on the sale bar, pale-gold section backgrounds, gold stars by
+  section headings and a Merry Christmas strip above the footer.
+  Outputs nothing unless the sale switch is on and the Christmas look is chosen,
+  so it switches itself off when the sale ends. Each part has its own switch in
+  Theme settings > Vänt > Black Friday.
+
+  @param {string} [part] - 'footer' for the strip above the footer, 'ribbon' for
+    the ribbon under the menu (not on the home page, which has the Christmas hero);
+    'styles' for the styles (render once in the head, so nothing jumps on load);
+    leave out for the snow (render once, just before </body>).
+
+  @example
+  {% render 'vant-christmas-life', part: 'footer' %}
+  {% render 'vant-christmas-life', part: 'styles' %}
+  {% render 'vant-christmas-life' %}
+{%- enddoc -%}
+{%- liquid
+  assign xmas_on = false
+  if settings.vant_bf_on and settings.vant_sale_style == 'christmas'
+    assign xmas_on = true
+  endif
+  # The Christmas landing page gets the snow and decorations before the sale is
+  # on across the site. It has its own closing strip, so no ribbon or footer strip.
+  assign xmas_landing = false
+  if template.name == 'page' and template.suffix == 'christmas'
+    assign xmas_landing = true
+    assign xmas_on = true
+  endif
+-%}
+{%- if xmas_on -%}
+  {%- if part == 'ribbon' -%}
+    {%- if settings.vant_xmas_ribbon and template.name != 'index' and xmas_landing == false -%}
+      {% render 'vant-sale-serif' %}
+      <div class="vant-xmas-ribbon">
+        <svg class="vant-xmas-ribbon__baubles vant-xmas-ribbon__baubles--start" aria-hidden="true" focusable="false" viewBox="0 0 240 72">
+          <g class="vant-xmas-bauble" style="transform-origin:30px 0;--d:0s"><line x1="30" y1="0" x2="30" y2="30" stroke="#F0D595" stroke-width="1.5"/><circle cx="30" cy="40" r="10" fill="#C8232C"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:90px 0;--d:1.1s"><line x1="90" y1="0" x2="90" y2="46" stroke="#F0D595" stroke-width="1.5"/><circle cx="90" cy="57" r="11" fill="#F0D595"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:150px 0;--d:0.5s"><line x1="150" y1="0" x2="150" y2="22" stroke="#F0D595" stroke-width="1.5"/><circle cx="150" cy="30" r="8" fill="#FBF7EE"/></g>
+          <path class="vant-xmas-spark" d="M205 22l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#F0D595"/>
+        </svg>
+        <p class="vant-xmas-ribbon__text">
+          <span class="vant-xmas-ribbon__name">{{ settings.vant_xmas_ribbon_title | escape }}</span>
+          {%- if settings.vant_xmas_ribbon_line != blank -%}
+            <span class="vant-xmas-ribbon__line">{{ settings.vant_xmas_ribbon_line | escape }}</span>
+          {%- endif -%}
+        </p>
+        <svg class="vant-xmas-ribbon__baubles vant-xmas-ribbon__baubles--end" aria-hidden="true" focusable="false" viewBox="0 0 240 72">
+          <path class="vant-xmas-spark" d="M35 40l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#F0D595"/>
+          <g class="vant-xmas-bauble" style="transform-origin:90px 0;--d:0.8s"><line x1="90" y1="0" x2="90" y2="24" stroke="#F0D595" stroke-width="1.5"/><circle cx="90" cy="33" r="9" fill="#F0D595"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:150px 0;--d:0.2s"><line x1="150" y1="0" x2="150" y2="44" stroke="#F0D595" stroke-width="1.5"/><circle cx="150" cy="55" r="11" fill="#C8232C"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:210px 0;--d:1.5s"><line x1="210" y1="0" x2="210" y2="28" stroke="#F0D595" stroke-width="1.5"/><circle cx="210" cy="37" r="9" fill="#FBF7EE"/></g>
+        </svg>
+      </div>
+    {%- endif -%}
+  {%- elsif part == 'footer' -%}
+    {%- if settings.vant_xmas_colours and xmas_landing == false -%}
+      {% render 'vant-sale-serif' %}
+      <div class="vant-xmas-strip">
+        {% render 'vant-sale-star', size: 14 %}
+        <p class="vant-xmas-strip__text">Merry Christmas from Vänt UK</p>
+        {% render 'vant-sale-star', size: 14 %}
+      </div>
+    {%- endif -%}
+  {%- elsif part == 'styles' -%}
+    <style>
+      @keyframes vant-twinkle {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.7); }
+      }
+
+      @keyframes vant-xmas-swing {
+        from { transform: rotate(-4deg); }
+        to { transform: rotate(4deg); }
+      }
+
+      .vant-xmas-bauble {
+        transform-box: view-box;
+      }
+
+      .vant-xmas-ribbon {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 72px;
+        padding: 12px 20px;
+        overflow: hidden;
+        background: #0f3d2e;
+        color: #fbf7ee;
+        text-align: center;
+      }
+
+      .vant-xmas-ribbon__baubles {
+        position: absolute;
+        inset-block-start: 0;
+        width: 240px;
+        height: 72px;
+        pointer-events: none;
+      }
+
+      .vant-xmas-ribbon__baubles--start {
+        inset-inline-start: clamp(0px, 4vw, 64px);
+      }
+
+      .vant-xmas-ribbon__baubles--end {
+        inset-inline-end: clamp(0px, 4vw, 64px);
+      }
+
+      .vant-xmas-ribbon__text {
+        position: relative;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px 16px;
+      }
+
+      .vant-xmas-ribbon__name {
+        font-family: var(--vant-sale-serif, Georgia, serif);
+        font-size: 26px;
+        font-weight: 700;
+        font-style: normal;
+        color: #f0d595;
+      }
+
+      .vant-xmas-ribbon__line {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      @media screen and (max-width: 989px) {
+        .vant-xmas-ribbon__baubles {
+          width: 150px;
+        }
+
+        .vant-xmas-ribbon__baubles--start {
+          inset-inline-start: -30px;
+        }
+
+        .vant-xmas-ribbon__baubles--end {
+          inset-inline-end: -30px;
+        }
+      }
+
+      /* Phones: one tidy line under the sale name, and the baubles sit fully
+         inside the edges instead of being cut off. */
+      @media screen and (max-width: 749px) {
+        .vant-xmas-ribbon {
+          min-height: 60px;
+          padding: 10px 46px;
+        }
+
+        .vant-xmas-ribbon__baubles {
+          width: 100px;
+          height: 30px;
+        }
+
+        .vant-xmas-ribbon__baubles--start {
+          inset-inline-start: 0;
+        }
+
+        .vant-xmas-ribbon__baubles--end {
+          inset-inline-end: 0;
+        }
+
+        .vant-xmas-ribbon .vant-xmas-spark {
+          display: none;
+        }
+
+        .vant-xmas-ribbon__text {
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+        }
+
+        .vant-xmas-ribbon__name {
+          font-size: 21px;
+        }
+
+        .vant-xmas-ribbon__line {
+          font-size: 12px;
+          letter-spacing: 0.06em;
+          text-wrap: balance;
+        }
+      }
+
+      @keyframes vant-shimmer {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(100%); }
+      }
+
+      {%- if settings.vant_xmas_motion %}
+      @media (prefers-reduced-motion: no-preference) {
+        .vant-sale-star {
+          transform-origin: center;
+          animation: vant-twinkle 2.6s ease-in-out infinite;
+        }
+
+        .vant-sale-star:last-of-type {
+          animation-delay: 1.3s;
+        }
+
+        .vant-xmas-bauble {
+          animation: vant-xmas-swing 5s ease-in-out var(--d, 0s) infinite alternate;
+        }
+
+        .vant-xmas-spark {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: vant-twinkle 2.6s ease-in-out infinite;
+        }
+
+        .vant-bf-bar--xmas {
+          position: relative;
+          overflow: hidden;
+        }
+
+        .vant-bf-bar--xmas::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background: linear-gradient(100deg, transparent 30%, rgba(240, 213, 149, 0.28) 50%, transparent 70%);
+          animation: vant-shimmer 6s ease-in-out infinite;
+        }
+      }
+      {%- endif %}
+
+      {%- if settings.vant_xmas_colours %}
+      /* The light beige Vänt section backgrounds become a pale gold. */
+      html .shopify-section .vant-section.section[style*='#F5F3F1' i],
+      html .shopify-section .vant-section.section[style*='#F1ECE8' i],
+      .vant-fabf[style*='#F1ECE8' i] {
+        background-color: #f8f0de;
+      }
+
+      /* This box sets its colour inline, so it needs !important to change. */
+      .vant-vf[style*='#F5F3F1' i] {
+        background: #f8f0de !important;
+      }
+
+      /* A small gold star after each section heading. */
+      .vant-section .vant-section-head h2::after {
+        content: '';
+        display: inline-block;
+        width: 0.5em;
+        height: 0.5em;
+        margin-inline-start: 0.4em;
+        vertical-align: 0.15em;
+        background: #c9a24a;
+        clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+      }
+
+      .vant-xmas-strip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 18px 20px;
+        background: #0f3d2e;
+        color: #f0d595;
+        text-align: center;
+      }
+
+      .vant-xmas-strip__text {
+        margin: 0;
+        font-family: var(--vant-sale-serif, Georgia, serif);
+        font-size: 20px;
+        font-weight: 400;
+        font-style: normal;
+        letter-spacing: 0.02em;
+      }
+
+      @media screen and (max-width: 749px) {
+        .vant-xmas-strip__text {
+          font-size: 17px;
+        }
+      }
+      {%- endif %}
+
+      .vant-snow {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 40;
+      }
+    </style>
+  {%- else -%}
+    {%- if settings.vant_xmas_snow -%}
+      <canvas class="vant-snow" aria-hidden="true"></canvas>
+      <script>
+        (function () {
+          var canvas = document.querySelector('.vant-snow');
+          if (!canvas || !canvas.getContext) return;
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas.remove(); return; }
+          var ctx = canvas.getContext('2d');
+          var flakes = [];
+          var w = 0, h = 0, ratio = 1, running = true, last = 0;
+
+          /* Phone browsers change the window height all the time while scrolling
+             (the address bar slides away). Only rebuild when the width changes or
+             the window gets taller, so the snow never flickers or restarts. */
+          function size() {
+            var nw = window.innerWidth, nh = window.innerHeight;
+            if (nw === w && nh <= h) return;
+            ratio = Math.min(window.devicePixelRatio || 1, 2);
+            h = nw === w ? Math.max(h, nh) : nh; w = nw;
+            canvas.style.height = h + 'px';
+            canvas.width = w * ratio; canvas.height = h * ratio;
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            var count = w < 750 ? 18 : 40;
+            while (flakes.length < count) flakes.push(make(true));
+            flakes.length = count;
+          }
+
+          function make(anywhere) {
+            return {
+              x: Math.random() * w,
+              y: anywhere ? Math.random() * h : -10,
+              r: 1.2 + Math.random() * 2.6,
+              speed: 0.35 + Math.random() * 0.6,
+              drift: Math.random() * Math.PI * 2,
+              alpha: 0.55 + Math.random() * 0.4
+            };
+          }
+
+          function frame(t) {
+            if (!running) return;
+            var dt = last ? Math.min((t - last) / 16.7, 3) : 1;
+            last = t;
+            ctx.clearRect(0, 0, w, h);
+            ctx.shadowColor = 'rgba(15,61,46,0.35)';
+            ctx.shadowBlur = 2;
+            for (var i = 0; i < flakes.length; i++) {
+              var f = flakes[i];
+              f.y += f.speed * dt;
+              f.drift += 0.01 * dt;
+              f.x += Math.sin(f.drift) * 0.3 * dt;
+              if (f.y > h + 10) flakes[i] = f = make(false);
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+              ctx.fill();
+            }
+            requestAnimationFrame(frame);
+          }
+
+          document.addEventListener('visibilitychange', function () {
+            running = !document.hidden;
+            if (running) { last = 0; requestAnimationFrame(frame); }
+          });
+          window.addEventListener('resize', size);
+          size();
+          requestAnimationFrame(frame);
+        })();
+      </script>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

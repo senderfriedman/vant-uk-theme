@@ -43,11 +43,14 @@
       }
     }
   </style>
+  {%- assign xmas = false -%}
+  {%- if settings.vant_sale_style == 'christmas' -%}{%- assign xmas = true -%}{%- endif -%}
   <div
-    class="vant-bf-bar"
+    class="vant-bf-bar{% if xmas %} vant-bf-bar--xmas{% endif %}"
     style="--vant-bf-bg: {{ section.settings.background_color }}; --vant-bf-fg: {{ section.settings.text_color }}; --vant-bf-pt: {{ section.settings.padding_top }}px; --vant-bf-pb: {{ section.settings.padding_bottom }}px;"
   >
     <div class="vant-bf-bar__inner">
+      {%- if xmas -%}{% render 'vant-sale-star', size: 12 %}{%- endif -%}
       {%- if section.settings.label != blank -%}
         <span class="vant-bf-bar__label">{{ section.settings.label }}</span>
       {%- endif -%}
@@ -63,6 +66,7 @@
       {%- if section.settings.link != blank and section.settings.link_label != blank -%}
         <a class="vant-bf-bar__link" href="{{ section.settings.link }}">{{ section.settings.link_label }}</a>
       {%- endif -%}
+      {%- if xmas -%}{% render 'vant-sale-star', size: 12 %}{%- endif -%}
     </div>
   </div>
 {%- endif -%}
@@ -108,6 +112,19 @@
     white-space: nowrap;
   }
 
+  /* Christmas look: the label is a bold word rather than a boxed tag, and a
+     gold star sits at each end (Theme settings > Vänt > Sale look). */
+  .vant-bf-bar--xmas .vant-bf-bar__label {
+    border: 0;
+    padding: 0;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+  }
+
+  .vant-bf-bar--xmas .vant-sale-star {
+    flex: none;
+  }
+
   /* Phones: the headline offer and the link only. The over-£2,500 tier is the
      rarer case and would push the bar to three lines on a small screen. */
   @media screen and (max-width: 749px) {
@@ -116,6 +133,10 @@
     }
 
     .vant-bf-bar__message--extra {
+      display: none;
+    }
+
+    .vant-bf-bar--xmas .vant-sale-star {
       display: none;
     }
 

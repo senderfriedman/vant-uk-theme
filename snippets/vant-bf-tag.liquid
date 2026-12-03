@@ -18,7 +18,22 @@
   {% render 'vant-bf-tag', style: 'page' %}
 {%- enddoc -%}
 
-{%- if settings.vant_bf_on -%}
+{%- liquid
+  assign bf_show = false
+  if settings.vant_bf_on
+    if settings.vant_bf_show_tags != false
+      assign bf_show = true
+    endif
+    if style == 'page' and settings.vant_bf_show_page_note
+      assign bf_show = true
+    endif
+  endif
+  assign bf_xmas = false
+  if settings.vant_sale_style == 'christmas'
+    assign bf_xmas = true
+  endif
+-%}
+{%- if bf_show -%}
   {%- liquid
     assign bf_text = settings.vant_bf_tag
     if style == 'page'
@@ -27,7 +42,7 @@
   -%}
   {%- if bf_text != blank -%}
     <span class="vant-bf-tag-wrap">
-      <span class="vant-bf-tag{% if style == 'page' %} vant-bf-tag--page{% endif %}">{{ bf_text }}</span>
+      <span class="vant-bf-tag{% if style == 'page' %} vant-bf-tag--page{% endif %}{% if bf_xmas %} vant-bf-tag--xmas{% endif %}">{{ bf_text }}</span>
     </span>
   {%- endif -%}
 {%- endif -%}
@@ -53,5 +68,16 @@
     font-size: 13px;
     padding: 6px 10px;
     letter-spacing: 0.02em;
+  }
+
+  /* Christmas look: deep green with gold lettering. */
+  .vant-bf-tag--xmas {
+    background: #0f3d2e;
+    color: #f0d595;
+  }
+
+  .vant-bf-tag--page {
+    margin-block: 4px 12px;
+    white-space: normal;
   }
 {% endstylesheet %}

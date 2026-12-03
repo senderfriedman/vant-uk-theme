@@ -2230,6 +2230,89 @@
         "default": false
       },
       {
+        "type": "select",
+        "id": "vant_sale_style",
+        "label": "Sale look",
+        "info": "Changes the colours of the sale bar, home page sale hero and offer bands.",
+        "options": [
+          {
+            "value": "black",
+            "label": "Black Friday (black)"
+          },
+          {
+            "value": "christmas",
+            "label": "Christmas (green, red and gold)"
+          }
+        ],
+        "default": "black"
+      },
+      {
+        "type": "font_picker",
+        "id": "vant_sale_serif",
+        "label": "Christmas headings font",
+        "info": "Used only by the Christmas look, for the sale name and the big offer.",
+        "default": "playfair_display_n7"
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_snow",
+        "label": "Christmas look: falling snow",
+        "info": "Light snowflakes drift down the page. Fewer on phones. Not shown to visitors who have turned off motion on their device.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_motion",
+        "label": "Christmas look: moving decorations",
+        "info": "Stars twinkle, baubles swing and a soft shimmer runs along the sale bar.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_colours",
+        "label": "Christmas look: Christmas colours across the site",
+        "info": "Light beige section backgrounds turn pale gold, small gold stars sit by section headings, and a Merry Christmas strip shows above the footer.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_xmas_ribbon",
+        "label": "Christmas look: ribbon under the menu",
+        "info": "A green ribbon with swinging baubles under the menu on every page except the home page.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "vant_xmas_ribbon_title",
+        "label": "Ribbon: big words",
+        "default": "The Christmas Sale"
+      },
+      {
+        "type": "text",
+        "id": "vant_xmas_ribbon_line",
+        "label": "Ribbon: small line",
+        "default": "20% off sitewide · Ends 24 December"
+      },
+      {
+        "type": "text",
+        "id": "vant_bf_label",
+        "label": "Sale name on offer bands",
+        "default": "Black Friday"
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_bf_show_tags",
+        "label": "Show the offer tag on product cards and beside prices",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "vant_bf_show_page_note",
+        "label": "Show the offer line under the price on product pages",
+        "info": "Uses the offer note text below. Shows even when the card tags are off.",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "vant_bf_tag",
         "label": "Tag on product cards",

@@ -25,6 +25,7 @@
     {%- render 'scripts' -%}
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
+    {%- render 'vant-christmas-life', part: 'styles' -%}
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
@@ -136,6 +137,7 @@
         })();
       </script>
 
+      {% render 'vant-christmas-life', part: 'ribbon' %}
       <main
         id="MainContent"
         class="content-for-layout"
@@ -147,6 +149,7 @@
         {{ content_for_layout }}
       </main>
 
+      {% render 'vant-christmas-life', part: 'footer' %}
       <footer>
         {% sections 'footer-group' %}
       </footer>
@@ -161,6 +164,7 @@
       {% render 'quick-add-modal' %}
     {% endif %}
     {% render 'vant-preview-links' %}
+    {% render 'vant-christmas-life' %}
     {%- comment -%} Vänt: the Back button closes pop-ups and drawers instead of leaving the page {%- endcomment -%}
     <script src="{{ 'vant-back-close.js' | asset_url }}" defer></script>
     <script src="{{ 'vant-chat-lift.js' | asset_url }}" defer></script>
