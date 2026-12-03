@@ -6,15 +6,40 @@
   so it switches itself off when the sale ends. Each part has its own switch in
   Theme settings > Vänt > Black Friday.
 
-  @param {string} [part] - 'footer' for the strip above the footer; leave out for
-    the styles and snow (render once, just before </body>).
+  @param {string} [part] - 'footer' for the strip above the footer, 'ribbon' for
+    the ribbon under the menu (not on the home page, which has the Christmas hero);
+    leave out for the styles and snow (render once, just before </body>).
 
   @example
   {% render 'vant-christmas-life', part: 'footer' %}
   {% render 'vant-christmas-life' %}
 {%- enddoc -%}
 {%- if settings.vant_bf_on and settings.vant_sale_style == 'christmas' -%}
-  {%- if part == 'footer' -%}
+  {%- if part == 'ribbon' -%}
+    {%- if settings.vant_xmas_ribbon and template.name != 'index' -%}
+      {% render 'vant-sale-serif' %}
+      <div class="vant-xmas-ribbon">
+        <svg class="vant-xmas-ribbon__baubles vant-xmas-ribbon__baubles--start" aria-hidden="true" focusable="false" viewBox="0 0 240 72">
+          <g class="vant-xmas-bauble" style="transform-origin:30px 0;--d:0s"><line x1="30" y1="0" x2="30" y2="30" stroke="#F0D595" stroke-width="1.5"/><circle cx="30" cy="40" r="10" fill="#C8232C"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:90px 0;--d:1.1s"><line x1="90" y1="0" x2="90" y2="46" stroke="#F0D595" stroke-width="1.5"/><circle cx="90" cy="57" r="11" fill="#F0D595"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:150px 0;--d:0.5s"><line x1="150" y1="0" x2="150" y2="22" stroke="#F0D595" stroke-width="1.5"/><circle cx="150" cy="30" r="8" fill="#FBF7EE"/></g>
+          <path class="vant-xmas-spark" d="M205 22l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#F0D595"/>
+        </svg>
+        <p class="vant-xmas-ribbon__text">
+          <span class="vant-xmas-ribbon__name">{{ settings.vant_xmas_ribbon_title | escape }}</span>
+          {%- if settings.vant_xmas_ribbon_line != blank -%}
+            <span class="vant-xmas-ribbon__line">{{ settings.vant_xmas_ribbon_line | escape }}</span>
+          {%- endif -%}
+        </p>
+        <svg class="vant-xmas-ribbon__baubles vant-xmas-ribbon__baubles--end" aria-hidden="true" focusable="false" viewBox="0 0 240 72">
+          <path class="vant-xmas-spark" d="M35 40l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#F0D595"/>
+          <g class="vant-xmas-bauble" style="transform-origin:90px 0;--d:0.8s"><line x1="90" y1="0" x2="90" y2="24" stroke="#F0D595" stroke-width="1.5"/><circle cx="90" cy="33" r="9" fill="#F0D595"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:150px 0;--d:0.2s"><line x1="150" y1="0" x2="150" y2="44" stroke="#F0D595" stroke-width="1.5"/><circle cx="150" cy="55" r="11" fill="#C8232C"/></g>
+          <g class="vant-xmas-bauble" style="transform-origin:210px 0;--d:1.5s"><line x1="210" y1="0" x2="210" y2="28" stroke="#F0D595" stroke-width="1.5"/><circle cx="210" cy="37" r="9" fill="#FBF7EE"/></g>
+        </svg>
+      </div>
+    {%- endif -%}
+  {%- elsif part == 'footer' -%}
     {%- if settings.vant_xmas_colours -%}
       {% render 'vant-sale-serif' %}
       <div class="vant-xmas-strip">
@@ -28,6 +53,112 @@
       @keyframes vant-twinkle {
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.35; transform: scale(0.7); }
+      }
+
+      @keyframes vant-xmas-swing {
+        from { transform: rotate(-4deg); }
+        to { transform: rotate(4deg); }
+      }
+
+      .vant-xmas-bauble {
+        transform-box: view-box;
+      }
+
+      .vant-xmas-ribbon {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 72px;
+        padding: 12px 20px;
+        overflow: hidden;
+        background: #0f3d2e;
+        color: #fbf7ee;
+        text-align: center;
+      }
+
+      .vant-xmas-ribbon__baubles {
+        position: absolute;
+        inset-block-start: 0;
+        width: 240px;
+        height: 72px;
+        pointer-events: none;
+      }
+
+      .vant-xmas-ribbon__baubles--start {
+        inset-inline-start: clamp(0px, 4vw, 64px);
+      }
+
+      .vant-xmas-ribbon__baubles--end {
+        inset-inline-end: clamp(0px, 4vw, 64px);
+      }
+
+      .vant-xmas-ribbon__text {
+        position: relative;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px 16px;
+      }
+
+      .vant-xmas-ribbon__name {
+        font-family: var(--vant-sale-serif, Georgia, serif);
+        font-size: 26px;
+        font-weight: 700;
+        font-style: normal;
+        color: #f0d595;
+      }
+
+      .vant-xmas-ribbon__line {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      @media screen and (max-width: 989px) {
+        .vant-xmas-ribbon__baubles {
+          width: 150px;
+        }
+
+        .vant-xmas-ribbon__baubles--start {
+          inset-inline-start: -30px;
+        }
+
+        .vant-xmas-ribbon__baubles--end {
+          inset-inline-end: -30px;
+        }
+      }
+
+      @media screen and (max-width: 749px) {
+        .vant-xmas-ribbon {
+          min-height: 60px;
+          padding: 10px 60px;
+        }
+
+        .vant-xmas-ribbon__baubles {
+          width: 110px;
+          height: 60px;
+        }
+
+        .vant-xmas-ribbon__baubles--start {
+          inset-inline-start: -40px;
+        }
+
+        .vant-xmas-ribbon__baubles--end {
+          inset-inline-end: -40px;
+        }
+
+        .vant-xmas-ribbon__name {
+          font-size: 21px;
+        }
+
+        .vant-xmas-ribbon__line {
+          font-size: 12px;
+          letter-spacing: 0.16em;
+        }
       }
 
       @keyframes vant-shimmer {
@@ -44,6 +175,16 @@
 
         .vant-sale-star:last-of-type {
           animation-delay: 1.3s;
+        }
+
+        .vant-xmas-bauble {
+          animation: vant-xmas-swing 5s ease-in-out var(--d, 0s) infinite alternate;
+        }
+
+        .vant-xmas-spark {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: vant-twinkle 2.6s ease-in-out infinite;
         }
 
         .vant-bf-bar--xmas {
@@ -65,7 +206,9 @@
       {%- if settings.vant_xmas_colours %}
       /* The light beige Vänt section backgrounds become a pale gold. */
       html .shopify-section .vant-section.section[style*='#F5F3F1' i],
-      html .shopify-section .vant-section.section[style*='#F1ECE8' i] {
+      html .shopify-section .vant-section.section[style*='#F1ECE8' i],
+      .vant-vf[style*='#F5F3F1' i],
+      .vant-fabf[style*='#F1ECE8' i] {
         background-color: #f8f0de;
       }
 

@@ -2269,6 +2269,25 @@
         "default": true
       },
       {
+        "type": "checkbox",
+        "id": "vant_xmas_ribbon",
+        "label": "Christmas look: ribbon under the menu",
+        "info": "A green ribbon with swinging baubles under the menu on every page except the home page.",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "vant_xmas_ribbon_title",
+        "label": "Ribbon: big words",
+        "default": "The Christmas Sale"
+      },
+      {
+        "type": "text",
+        "id": "vant_xmas_ribbon_line",
+        "label": "Ribbon: small line",
+        "default": "20% off sitewide · Ends 24 December"
+      },
+      {
         "type": "text",
         "id": "vant_bf_label",
         "label": "Sale name on offer bands",
