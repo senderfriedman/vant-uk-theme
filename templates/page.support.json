@@ -14,7 +14,10 @@
       "settings": {
         "show_breadcrumb": true,
         "crumb_parent_label": "",
+        "crumb_parent_link": "",
+        "crumb_label": "",
         "heading": "Help & guides",
+        "hide_heading": false,
         "intro": "Find the right layout, fit your headboard wall and get help with your order.",
         "show_contact": false,
         "padding_top": 8,
@@ -23,17 +26,12 @@
     },
     "cards": {
       "type": "vant-cards",
-      "settings": {
-        "heading": "",
-        "columns": 3,
-        "padding_top": 0,
-        "padding_bottom": 48
-      },
       "blocks": {
         "b1": {
           "type": "card",
           "settings": {
             "icon": "tools",
+            "image_label": "",
             "title": "Fitting guide",
             "text": "Tools, brackets and step-by-step instructions.",
             "link": "/pages/fitting-guide"
@@ -43,6 +41,7 @@
           "type": "card",
           "settings": {
             "icon": "grid",
+            "image_label": "",
             "title": "Planning your wall",
             "text": "Compare UK bed sizes and ready-made layouts.",
             "link": "shopify://collections/pre-configured-layouts"
@@ -52,6 +51,7 @@
           "type": "card",
           "settings": {
             "icon": "book",
+            "image_label": "",
             "title": "Fabrics & care",
             "text": "Explore the fabrics and find cleaning instructions.",
             "link": "shopify://collections/order-swatches"
@@ -61,6 +61,7 @@
           "type": "card",
           "settings": {
             "icon": "delivery",
+            "image_label": "",
             "title": "Delivery & returns",
             "text": "Check delivery times and how to return an order.",
             "link": "/pages/delivery-returns"
@@ -70,6 +71,7 @@
           "type": "card",
           "settings": {
             "icon": "warranty",
+            "image_label": "",
             "title": "1-year warranty",
             "text": "Find the warranty details.",
             "link": "/pages/delivery-returns#warranty"
@@ -79,6 +81,7 @@
           "type": "card",
           "settings": {
             "icon": "phone",
+            "image_label": "",
             "title": "Contact our team",
             "text": "Get in touch or ask for help planning a layout.",
             "link": "/pages/contact-us"
@@ -92,18 +95,16 @@
         "b4",
         "b5",
         "b6"
-      ]
+      ],
+      "settings": {
+        "heading": "",
+        "columns": 3,
+        "padding_top": 0,
+        "padding_bottom": 48
+      }
     },
     "questions": {
       "type": "vant-article",
-      "settings": {
-        "side": "contact",
-        "side_title": "Still need help?",
-        "side_button_label": "Contact our team",
-        "side_button_link": "/pages/contact-us",
-        "padding_top": 8,
-        "padding_bottom": 72
-      },
       "blocks": {
         "b1": {
           "type": "heading",
@@ -172,7 +173,7 @@
           "type": "question",
           "settings": {
             "question": "Will it work on my wall?",
-            "answer": "<p>Yes. Our patented screws grip plasterboard firmly, with no wall plugs needed. For brick, block or concrete walls, simply pre-drill 5mm holes first. Each screw holds up to 22kg.</p>"
+            "answer": "<p>Yes. Our patented screws grip plasterboard firmly, with no wall plugs needed. For brick, block or concrete walls, simply pre-drill 5mm holes first.</p>"
           }
         },
         "b10": {
@@ -228,7 +229,15 @@
         "b12",
         "b13",
         "b14"
-      ]
+      ],
+      "settings": {
+        "side": "contact",
+        "side_title": "Still need help?",
+        "side_button_label": "Contact our team",
+        "side_button_link": "/pages/contact-us",
+        "padding_top": 8,
+        "padding_bottom": 72
+      }
     },
     "contact": {
       "type": "vant-contact-strip",
@@ -238,7 +247,7 @@
         "button_label": "Contact our team",
         "button_link": "/pages/contact-us",
         "mobile_only": true,
-        "background_color": "#F5F3F1",
+        "background_color": "#f5f3f1",
         "padding_top": 56,
         "padding_bottom": 64
       }
