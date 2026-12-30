@@ -1,0 +1,199 @@
+{%- doc -%}
+  Ready-made layout card for the headboard landing page: scaled width line, name and price, size, height and fit, and a clear next step.
+  Separate from vant-layout-card, which the product, basket and Christmas pages share.
+  @param {object} product - Layout product
+  @param {number} [bed_width] - UK mattress width in cm for this group; leave out for wall-size layouts
+  @param {string} [sizes] - sizes attribute for the image
+  @example
+  {% render 'vant-layout-tile', product: product, bed_width: 150 %}
+{%- enddoc -%}
+{%- liquid
+  capture facts
+    render 'vant-layout-facts', product: product
+  endcapture
+  assign f = facts | split: '|'
+  assign width_cm = f[0] | times: 1
+  assign name = f[2] | remove: ' layout' | remove_first: 'The '
+
+  assign fit = ''
+  if bed_width and bed_width > 0 and width_cm > 0
+    assign extra = width_cm | minus: bed_width
+    if extra <= 20
+      assign fit = 'Near bed width'
+    elsif extra <= 110
+      assign fit = 'Wider than bed'
+    else
+      assign fit = 'Extra wide'
+    endif
+  endif
+
+  comment
+    Every layout image is drawn at one scale: 1cm of panels = 0.2246% of the image width, centred.
+    The line therefore matches the panels in the picture.
+  endcomment
+  assign line_width = width_cm | times: 0.2246
+  assign img = product.featured_image
+-%}
+<a class="vant-lt" href="{{ product.url }}">
+  <span class="vant-lt__media">
+    {%- if width_cm > 0 and line_width < 96 -%}
+      <span class="vant-lt__measure" style="--vant-lt-line: {{ line_width }}%;" aria-hidden="true">
+        <span class="vant-lt__measure-label">{{ f[0] }}cm</span>
+        <span class="vant-lt__measure-line"></span>
+      </span>
+    {%- endif -%}
+    {%- if img != blank -%}
+      {{ img | image_url: width: 900 | image_tag: widths: '200, 300, 400, 600, 900', sizes: sizes, loading: 'lazy', alt: '', class: 'vant-lt__img' }}
+    {%- endif -%}
+  </span>
+  <span class="vant-lt__body">
+    <span class="vant-lt__top">
+      <span class="vant-lt__name">{{ name | default: product.title | escape }}</span>
+      <span class="vant-lt__price">
+        {%- if product.available -%}
+          {%- liquid
+            assign amount = product.price_min | money_without_trailing_zeros
+            if product.price_varies
+              echo 'from ' | append: amount
+            else
+              echo amount
+            endif
+          -%}
+        {%- else -%}
+          {{ 'products.product.sold_out' | t }}
+        {%- endif -%}
+      </span>
+    </span>
+    {%- render 'vant-bf-tag' -%}
+    {%- if width_cm > 0 -%}
+      <span class="vant-lt__size">{{ f[0] }} × {{ f[1] }}cm</span>
+    {%- endif -%}
+    {%- if f[3] != blank or fit != blank -%}
+      <span class="vant-lt__fit">
+        {{- f[3] -}}
+        {%- if f[3] != blank and fit != blank %} · {% endif -%}
+        {{- fit -}}
+      </span>
+    {%- endif -%}
+    <span class="vant-lt__go">Choose fabric &amp; colour <span aria-hidden="true">→</span></span>
+  </span>
+</a>
+
+{% stylesheet %}
+  .vant-lt {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    border: 1px solid #dcd8d5;
+    background: #fff;
+    color: #2e2a2b;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .vant-lt:hover {
+    border-color: #2e2a2b;
+  }
+
+  .vant-lt:focus-visible {
+    outline: 2px solid #2e2a2b;
+    outline-offset: 2px;
+  }
+
+  .vant-lt__media {
+    display: block;
+    padding-top: 14px;
+    background: #f5f3f1;
+  }
+
+  .vant-lt__measure {
+    display: block;
+    width: var(--vant-lt-line);
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .vant-lt__measure-label {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    /* Keeps the label centred when it is longer than a narrow line */
+    margin-inline: -40px;
+  }
+
+  .vant-lt__measure-line {
+    display: block;
+    height: 9px;
+    border-inline: 1px solid #6b6466;
+    background: linear-gradient(#6b6466, #6b6466) center / 100% 1px no-repeat;
+  }
+
+  .vant-lt__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+  }
+
+  .vant-lt__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 6px;
+    padding: 16px 16px 18px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .vant-lt__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .vant-lt__size {
+    font-size: 15px;
+  }
+
+  .vant-lt__fit {
+    color: #6b6466;
+  }
+
+  .vant-lt__go {
+    margin-top: auto;
+    padding-top: 8px;
+    font-weight: 500;
+  }
+
+  .vant-lt:hover .vant-lt__go {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-lt__media {
+      padding-top: 10px;
+    }
+
+    .vant-lt__body {
+      gap: 4px;
+      padding: 10px 10px 14px;
+      font-size: 13px;
+    }
+
+    .vant-lt__top {
+      font-size: 16px;
+    }
+
+    .vant-lt__size {
+      font-size: 14px;
+    }
+  }
+{% endstylesheet %}

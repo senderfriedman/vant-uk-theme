@@ -1,0 +1,232 @@
+{%- doc -%}
+  Size guide dialog for the headboard landing page: UK mattress widths, a to-scale comparison and how to work out the extension each side.
+  Open it from any button with data-vant-guide-open inside the same [data-vant-layouts] element.
+  @param {string} uid - Unique id, normally section.id
+  @param {string} [measure_text] - Rich text: how to work out the extension
+  @param {string} [wall_text] - Rich text: checking the wall
+  @param {string} [later_text] - Rich text: adding panels later
+  @example
+  {% render 'vant-layout-size-guide', uid: section.id %}
+{%- enddoc -%}
+<dialog class="vant-guide" id="vant-guide-{{ uid }}" aria-labelledby="vant-guide-title-{{ uid }}" data-vant-guide>
+  <div class="vant-guide__head">
+    <h2 class="vant-guide__title" id="vant-guide-title-{{ uid }}">Size guide</h2>
+    <button type="button" class="vant-guide__close" data-vant-guide-close aria-label="Close size guide">
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button>
+  </div>
+  <div class="vant-guide__body">
+    <h3>Start with your bed</h3>
+    <p>These are standard UK mattress widths. For a headboard about as wide as the bed, choose the closest layout. It may be slightly narrower or wider than your bed frame.</p>
+    <table class="vant-guide__table">
+      <thead>
+        <tr>
+          <th scope="col">Bed</th>
+          <th scope="col">Mattress width</th>
+          <th scope="col">Closest layout</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- assign beds = 'Single:90:91,Double:135:152,King:150:152,Super king:180:183' | split: ',' -%}
+        {%- for bed in beds -%}
+          {%- assign b = bed | split: ':' -%}
+          <tr>
+            <th scope="row">{{ b[0] }}</th>
+            <td>{{ b[1] }}cm</td>
+            <td>{{ b[2] }}cm</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+
+    <h3>See how the widths compare</h3>
+    <p>Each picture shows the same 150cm king mattress, drawn to scale from the front.</p>
+    {%- comment -%} Drawn at 1 unit = 1cm: 150cm mattress, 45cm bedside tables, 76cm × 30cm panels, 4 rows (120cm) high. {%- endcomment -%}
+    <ul class="vant-guide__compare">
+      {%- assign examples = '2:Near bed width,3:Wider than bed,4:Extra wide' | split: ',' -%}
+      {%- for example in examples -%}
+        {%- liquid
+          assign e = example | split: ':'
+          assign cols = e[0] | times: 1
+          assign width = cols | times: 76.2
+          assign width_label = width | round
+          assign half = width | divided_by: 2.0
+          assign x0 = 160 | minus: half
+          assign x1 = 160 | plus: half
+        -%}
+        <li>
+          <svg viewBox="0 0 320 178" aria-hidden="true" focusable="false">
+            <path d="M{{ x0 }} 9H{{ x1 }}M{{ x0 }} 3v12M{{ x1 }} 3v12" stroke="#2e2a2b" stroke-width="2" fill="none"/>
+            <g fill="#c9d3d2" stroke="#7d8a89" stroke-width="1">
+              {%- for c in (1..cols) -%}
+                {%- assign cx = forloop.index0 | times: 76.2 | plus: x0 -%}
+                {%- for r in (0..3) -%}
+                  {%- assign cy = r | times: 30 | plus: 22 -%}
+                  <rect x="{{ cx }}" y="{{ cy }}" width="76.2" height="30" rx="3"/>
+                {%- endfor -%}
+              {%- endfor -%}
+            </g>
+            <g fill="#a08c78"><path d="M32 122h45v50H32zM243 122h45v50h-45z"/></g>
+            <g fill="#fff" stroke="#8f8789" stroke-width="1.5"><rect x="85" y="112" width="150" height="34" rx="6"/><rect x="94" y="100" width="60" height="18" rx="6"/><rect x="166" y="100" width="60" height="18" rx="6"/></g>
+            <path d="M85 146h150v26H85z" fill="#8f8789"/>
+            <path d="M0 172.5h320" stroke="#8f8789" stroke-width="1"/>
+          </svg>
+          <strong>{{ width_label }}cm</strong>
+          <span>{{ e[1] }}</span>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <p class="vant-guide__small">Bedside tables are shown 45cm wide. The product photos are taken in perspective, so the bed can look wider than it is next to the panels.</p>
+
+    {%- if measure_text != blank -%}
+      <h3>Work out how far it extends</h3>
+      <div class="vant-rte">{{ measure_text }}</div>
+    {%- endif -%}
+    {%- if wall_text != blank -%}
+      <h3>Check your wall</h3>
+      <div class="vant-rte">{{ wall_text }}</div>
+    {%- endif -%}
+    {%- if later_text != blank -%}
+      <h3>Adding panels later</h3>
+      <div class="vant-rte">{{ later_text }}</div>
+    {%- endif -%}
+  </div>
+</dialog>
+
+{% stylesheet %}
+  .vant-guide {
+    width: min(640px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(860px, calc(100dvh - 24px));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: #4a4446;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .vant-guide::backdrop {
+    background: rgb(46 42 43 / 0.55);
+  }
+
+  .vant-guide__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 12px 12px 24px;
+    background: #fff;
+    border-bottom: 1px solid #dcd8d5;
+  }
+
+  .vant-guide__title {
+    margin: 0;
+    font-size: 24px;
+    color: #2e2a2b;
+  }
+
+  .vant-guide__close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #2e2a2b;
+    cursor: pointer;
+  }
+
+  .vant-guide__close:focus-visible {
+    outline: 2px solid #2e2a2b;
+    outline-offset: -2px;
+  }
+
+  .vant-guide__body {
+    padding: 4px 24px 28px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .vant-guide__body h3 {
+    margin: 22px 0 6px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #2e2a2b;
+  }
+
+  .vant-guide__body p {
+    margin: 0;
+  }
+
+  .vant-guide__body p + p {
+    margin-top: 8px;
+  }
+
+  .vant-guide__table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: start;
+  }
+
+  .vant-guide__table :is(th, td) {
+    padding: 8px 8px 8px 0;
+    border-bottom: 1px solid #dcd8d5;
+    text-align: start;
+    font-weight: 400;
+    vertical-align: bottom;
+  }
+
+  .vant-guide__table thead th {
+    color: #6b6466;
+    font-size: 13px;
+  }
+
+  .vant-guide__compare {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 10px;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .vant-guide__compare :is(svg, strong, span) {
+    display: block;
+    width: 100%;
+  }
+
+  .vant-guide__compare svg {
+    height: auto;
+    margin-bottom: 6px;
+  }
+
+  .vant-guide__compare strong {
+    font-size: 15px;
+    font-weight: 500;
+    color: #2e2a2b;
+  }
+
+  .vant-guide__small {
+    font-size: 13px;
+    color: #6b6466;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-guide__head {
+      padding-inline-start: 16px;
+    }
+
+    .vant-guide__body {
+      padding-inline: 16px;
+    }
+  }
+{% endstylesheet %}
