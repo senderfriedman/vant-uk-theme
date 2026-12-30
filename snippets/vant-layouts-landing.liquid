@@ -83,7 +83,7 @@
         <h1 class="vant-hl vant-ll__title">{{ s.landing_heading | default: source.title }}</h1>
         {%- if s.landing_text != blank -%}<div class="vant-rte vant-ll__text">{{ s.landing_text }}</div>{%- endif -%}
         {%- if s.landing_facts != blank -%}<p class="vant-ll__facts">{{ s.landing_facts | escape }}</p>{%- endif -%}
-        <a class="button vant-ll__cta" href="#vant-choose-{{ uid }}" data-vant-cta>
+        <a class="button vant-ll__cta" href="#choose-layout" data-vant-cta>
           <span>Shop layouts<span data-vant-cta-price></span></span>
           <span aria-hidden="true">↓</span>
         </a>
@@ -94,7 +94,7 @@
       <ol class="vant-ll__steps vant-ll__steps--wide">{{ steps }}</ol>
     {%- endif -%}
 
-    <section class="vant-ll__choose" id="vant-choose-{{ uid }}" aria-labelledby="vant-choose-title-{{ uid }}">
+    <section class="vant-ll__choose" id="choose-layout" aria-labelledby="vant-choose-title-{{ uid }}">
       <div class="vant-ll__choose-head">
         <h2 class="vant-ll__choose-title" id="vant-choose-title-{{ uid }}">{{ s.landing_choose_heading | escape }}</h2>
         <button type="button" class="vant-ll__guide-button" data-vant-guide-open aria-haspopup="dialog">
@@ -325,14 +325,26 @@
 
       const guide = root.querySelector('[data-vant-guide]');
       if (guide && typeof guide.showModal === 'function') {
+        let opener = null;
+        /* On phones vant-back-close.js steps back in history as the guide closes, which can drop focus: put it back. */
+        const returnFocus = () => {
+          if (opener && !guide.open) opener.focus({ preventScroll: true });
+        };
         root.querySelectorAll('[data-vant-guide-open]').forEach((button) =>
           button.addEventListener('click', () => {
+            opener = button;
             guide.showModal();
             guide.scrollTop = 0;
             document.documentElement.setAttribute('scroll-lock', '');
           })
         );
-        guide.addEventListener('close', () => document.documentElement.removeAttribute('scroll-lock'));
+        guide.addEventListener('close', () => {
+          document.documentElement.removeAttribute('scroll-lock');
+          returnFocus();
+          const waiting = new AbortController();
+          window.addEventListener('popstate', () => requestAnimationFrame(returnFocus), { once: true, signal: waiting.signal });
+          setTimeout(() => waiting.abort(), 1000);
+        });
         guide.addEventListener('click', (event) => {
           if (event.target === guide || event.target.closest('[data-vant-guide-close]')) guide.close();
         });
