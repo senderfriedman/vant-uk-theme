@@ -27,7 +27,6 @@
         "padding_top": 8,
         "padding_bottom": 32,
         "landing_collection": "pre-configured-layouts",
-        "landing_image_alt": "Pale blue upholstered panels extending behind the bed and both bedside tables.",
         "landing_eyebrow": "Ready-made layouts",
         "landing_heading": "Wall-mounted upholstered headboards",
         "landing_text": "<p>Keep the bed you love. Mount padded panels to the wall at bed width or extend them behind your bedside tables. Add more panels later.</p>",
@@ -37,7 +36,7 @@
         "landing_groups": "single | | For a 90cm single bed. | 90\ndouble-king | | For double (135cm) and king (150cm) beds. | 150\nsuper-king | | For a 180cm super king bed. | 180\nfeature-walls | By Wall Size | Choose by the width and height of your available wall space, with layouts from 183–305cm wide and 120–240cm high.",
         "landing_price_note": "Prices include all panels, brackets and fixings.",
         "landing_grid_note": "Dimensions are width × height. Choose your fabric and colour on the next page. Bed and furniture sold separately.",
-        "landing_promises": "delivery | Free GB delivery | /pages/delivery-returns\nreturns | 14-day returns | /pages/delivery-returns#returns\nwarranty | 1-year warranty | /pages/delivery-returns#returns",
+        "landing_promises": "delivery | Free GB delivery | /pages/delivery-returns\nreturns | 14-day returns | /pages/delivery-returns#returns\nwarranty | 1-year warranty | /pages/delivery-returns#warranty",
         "landing_guide_measure": "<p>Measure the full outside width of your bed frame, which is often wider than the mattress. Then take it away from the layout width and halve the answer:</p><p><strong>(layout width − frame width) ÷ 2 = extension on each side</strong></p><p>For example, a 229cm layout behind a frame measuring 155cm extends 37cm on each side. To reach behind your bedside tables, compare the layout width with the distance between the outside edges of the two tables.</p>",
         "landing_guide_wall": "<p>Measure the clear width and height of your wall. Allow for sockets, switches, skirting, windows and sloping ceilings, and check how much of the layout will show above your mattress.</p>",
         "landing_guide_later": "<p>You can add panels to extend your headboard in future. Fabrics and colours can change over time, so we can’t guarantee that the same colour will be available or be an exact match. If you want one continuous look, order all your panels together.</p>"

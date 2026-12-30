@@ -49,20 +49,40 @@
     <header class="vant-ll__hero">
       <div class="vant-ll__photo">
         {%- if s.landing_image != blank -%}
-          {%- assign focal = 'object-position: ' | append: s.landing_image.presentation.focal_point -%}
-          {{
-            s.landing_image
-            | image_url: width: 2000
-            | image_tag:
-              widths: '400, 600, 800, 1100, 1500, 2000',
-              sizes: '(min-width: 1392px) 730px, (min-width: 750px) 56vw, 100vw',
-              loading: 'eager',
-              fetchpriority: 'high',
-              style: focal,
-              alt: s.landing_image_alt
-          }}
+          {%- liquid
+            comment
+              The photo fills a fixed frame, so any shape of picture fits without moving the page.
+              The focal point set on the picture decides what stays in view.
+            endcomment
+            assign phone_image = s.landing_image_phone | default: s.landing_image
+            assign photo_alt = s.landing_image_alt | default: s.landing_image.alt
+            assign focal = '--vant-ll-focus: ' | append: s.landing_image.presentation.focal_point | append: '; --vant-ll-focus-phone: ' | append: phone_image.presentation.focal_point
+          -%}
+          <picture>
+            {%- if s.landing_image_phone != blank -%}
+              <source
+                media="(max-width: 749px)"
+                srcset="{{ phone_image | image_url: width: 400 }} 400w, {{ phone_image | image_url: width: 800 }} 800w, {{ phone_image | image_url: width: 1200 }} 1200w"
+                sizes="100vw"
+                width="{{ phone_image.width }}"
+                height="{{ phone_image.height }}"
+              >
+            {%- endif -%}
+            {{
+              s.landing_image
+              | image_url: width: 2000
+              | image_tag:
+                widths: '400, 600, 800, 1100, 1500, 2000',
+                sizes: '(min-width: 1392px) 860px, (min-width: 990px) 68vw, (min-width: 750px) 115vw, 100vw',
+                loading: 'eager',
+                fetchpriority: 'high',
+                style: focal,
+                alt: photo_alt
+            }}
+          </picture>
         {%- else -%}
           {%- comment -%} Temporary development photo. Choose the final one in the section's Photo setting. {%- endcomment -%}
+          {%- assign photo_alt = s.landing_image_alt | default: 'Pale blue upholstered panels extending behind the bed and both bedside tables.' -%}
           <picture>
             <source media="(max-width: 749px)" srcset="{{ 'vant-layouts-placeholder-phone.webp' | asset_url }}" width="1140" height="510">
             <img
@@ -71,7 +91,7 @@
               sizes="(min-width: 1392px) 730px, 56vw"
               width="1520"
               height="950"
-              alt="{{ s.landing_image_alt | escape }}"
+              alt="{{ photo_alt | escape }}"
               loading="eager"
               fetchpriority="high"
             >
@@ -394,6 +414,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--vant-ll-focus, 50% 50%);
   }
 
   .vant-ll__intro {
@@ -677,6 +698,10 @@
       aspect-ratio: 5 / 2;
       max-height: 200px;
       width: 100%;
+    }
+
+    .vant-ll__photo img {
+      object-position: var(--vant-ll-focus-phone, 50% 50%);
     }
 
     .vant-ll__intro {
