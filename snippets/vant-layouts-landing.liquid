@@ -51,7 +51,7 @@
         {%- if s.landing_image != blank -%}
           {%- liquid
             comment
-              The photo fills a fixed frame, so any shape of picture fits without moving the page.
+              The photo fills a fixed frame, so any shape of picture fits without moving the rest of the page.
               The focal point set on the picture decides what stays in view.
             endcomment
             assign phone_image = s.landing_image_phone | default: s.landing_image
