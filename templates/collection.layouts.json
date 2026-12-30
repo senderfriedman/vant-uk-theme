@@ -28,6 +28,7 @@
         "padding_bottom": 32,
         "landing_collection": "pre-configured-layouts",
         "landing_image": "shopify://shop_images/vant-home-hero-boucle-ivory.webp",
+        "landing_image_phone": "shopify://shop_images/vant-home-hero-mobile-boucle-ivory.webp",
         "landing_image_alt": "TEST editable description",
         "landing_eyebrow": "Ready-made layouts",
         "landing_heading": "Wall-mounted upholstered headboards",
