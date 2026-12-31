@@ -15,7 +15,7 @@
   const BARS = '.vant-pdp__bar, .vant-sp__tray, .sticky-add-to-cart__bar, .shopify-pc__banner__dialog';
   const KEEP_CLEAR =
     '.vant-sp__tray, a[href], button, input, select, summary, label, [role="button"], ' +
-    '[class*="price"], [class*="stock"], [class*="total"], [class*="notice"], [class*="result"]';
+    '[class*="price"], [class*="stock"], [class*="total"], [class*="note"], [class*="notice"], [class*="result"]';
   const TALLEST = 110; // taller things are pictures and whole cards; covering a corner of those is fine
   const GAP = 6;
   let button = null;
