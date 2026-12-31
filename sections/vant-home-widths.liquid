@@ -66,9 +66,9 @@
           <div class="vant-hw__marks" aria-hidden="true">
             <div class="vant-hw__total" style="width: {{ share }}%"><span>{{ facts[0] }}cm</span></div>
             <div class="vant-hw__mat" style="width: {{ mat_share }}%">
-              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--a">+{{ over }}cm</span>{%- endif -%}
+              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--a">+{{ over }}<span>cm</span></span>{%- endif -%}
               <span class="vant-hw__mat-label">{{ s.mattress_label | escape }}</span>
-              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--b">+{{ over }}cm</span>{%- endif -%}
+              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--b">+{{ over }}<span>cm</span></span>{%- endif -%}
             </div>
           </div>
         {%- endif -%}
@@ -140,7 +140,7 @@
         {% unless forloop.index0 == first %}hidden{% endunless %}
       >
         <p class="vant-hw__row"><strong>{{ name | escape }}</strong><span>{{ price }}</span></p>
-        <p class="vant-hw__fit">{{ fit | escape }} · {{ facts[1] }}cm high</p>
+        <p class="vant-hw__fit">{{ fit | escape }} · <span>{{ facts[1] }}cm high</span></p>
         {%- if note != blank -%}<p class="vant-hw__note">{{ note | escape }}</p>{%- endif -%}
         {%- if p.available -%}
           <a class="vant-hm-btn" href="{{ url }}">Shop {{ name | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
@@ -269,10 +269,14 @@
   .vant-hw__over {
     position: absolute;
     inset-block: 0;
-    display: grid;
+    display: flex;
     align-items: center;
     color: #a3241e;
     font-weight: 500;
+  }
+
+  .vant-hw__fit span {
+    white-space: nowrap;
   }
 
   .vant-hw__over--a {
@@ -400,12 +404,17 @@
       font-size: 12px;
     }
 
+    /* No room for "cm" beside the mattress; the line above and the words below give the unit */
+    .vant-hw__over span {
+      display: none;
+    }
+
     .vant-hw__over--a {
-      inset-inline-end: calc(100% + 3px);
+      inset-inline-end: calc(100% + 5px);
     }
 
     .vant-hw__over--b {
-      inset-inline-start: calc(100% + 3px);
+      inset-inline-start: calc(100% + 5px);
     }
 
     .vant-hm .vant-hw__caption {
