@@ -25,7 +25,22 @@
         "popular_label": "Most popular",
         "wider_label": "Wider than bed",
         "padding_top": 8,
-        "padding_bottom": 32
+        "padding_bottom": 32,
+        "landing_collection": "pre-configured-layouts",
+        "landing_eyebrow": "Ready-made layouts",
+        "landing_heading": "Wall-mounted upholstered headboards",
+        "landing_text": "<p>Choose a headboard close to the width of your bed or extend it behind your bedside tables.</p>",
+        "landing_facts": "",
+        "landing_steps": "Choose a layout | By bed size or wall size\nPick your finish | 7 fabrics, up to 26 colours\nFit it to the wall | Brackets and fixings included",
+        "landing_choose_heading": "Choose your layout",
+        "landing_groups": "single | | For a 90cm single bed.\ndouble-king | | For double (135cm) and king (150cm) beds.\nsuper-king | | For a 180cm super king bed.\nfeature-walls | By Wall Size | Choose by the width and height of your available wall space, with layouts from 183–305cm wide and 120–240cm high.",
+        "landing_price_note": "Prices include all panels, brackets and fixings.",
+        "landing_grid_note": "Dimensions are width × height. Open a layout to choose your fabric and colour. Bed and furniture sold separately.",
+        "landing_promises": "delivery | Free GB delivery | /pages/delivery-returns\nreturns | 30-day free returns | /pages/delivery-returns#returns\nwarranty | 1-year warranty | /pages/delivery-returns#warranty",
+        "landing_guide_measure": "<p>Measure the full outside width of your bed frame, which is often wider than the mattress. Then take it away from the layout width and halve the answer:</p><p><strong>(layout width − frame width) ÷ 2 = extension on each side</strong></p><p>For example, a 229cm layout behind a frame measuring 155cm extends 37cm on each side. To reach behind your bedside tables, compare the layout width with the distance between the outside edges of the two tables.</p>",
+        "landing_guide_wall": "<p>Measure the clear width and height of your wall. Allow for sockets, switches, skirting, windows and sloping ceilings, and check how much of the layout will show above your mattress.</p>",
+        "landing_guide_later": "<p>You can add panels to extend your headboard in future. Fabrics and colours can change over time, so we can’t guarantee that the same colour will be available or be an exact match. If you want one continuous look, order all your panels together.</p>",
+        "landing_image_alt": "Two rows of Velvet Sand Storm upholstered panels on the wall behind a bed, meeting at a centre seam."
       }
     },
     "build": {
@@ -72,25 +87,39 @@
         "eyebrow": "Free fabric swatches"
       }
     },
-    "band": {
-      "type": "vant-cta-band",
-      "settings": {
-        "heading": "Planning <em>a bigger wall?</em>",
-        "text": "Call our team and we’ll help you plan your layout over the phone.",
-        "button_label": "Call 020 3355 9166",
-        "button_link": "tel:+442033559166",
-        "background_color": "#2E2A2B",
-        "text_color": "#FFFFFF",
-        "padding_top": 56,
-        "padding_bottom": 56,
-        "button2_label": ""
-      }
-    },
     "contact": {
       "type": "vant-faq",
+      "blocks": {
+        "measure": {
+          "type": "question",
+          "settings": {
+            "question": "How do I measure for a headboard?",
+            "answer": "<p>Measure your bed frame from edge to edge. Check the available wall width and height, allowing for sockets, lights and any furniture. Compare these measurements with the full layout dimensions.</p>"
+          }
+        },
+        "bed": {
+          "type": "question",
+          "settings": {
+            "question": "Can I keep my existing bed?",
+            "answer": "<p>Yes. The brackets attach to the wall independently of your bed frame.</p>"
+          }
+        },
+        "delivery": {
+          "type": "question",
+          "settings": {
+            "question": "When will my order arrive?",
+            "answer": "<p>Allow 3–5 working days for free delivery in England, Scotland and Wales. Delivery to Northern Ireland and the EU can be arranged on request, at an additional charge. <a href=\"/pages/delivery-returns\">Delivery details</a></p>"
+          }
+        }
+      },
+      "block_order": [
+        "measure",
+        "bed",
+        "delivery"
+      ],
       "settings": {
-        "heading": "",
-        "contact_text": "Need help choosing a layout for your wall? Call or email us.",
+        "heading": "Need a hand with sizes?",
+        "contact_text": "Tell us the width of your bed and the wall behind it. We’ll help you work out which layout will fit, including larger walls.",
         "phone": "020 3355 9166",
         "email": "info@vantpanels.co.uk",
         "hours": "",
@@ -103,7 +132,6 @@
     "grid",
     "build",
     "swatches",
-    "band",
     "contact"
   ]
 }

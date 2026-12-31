@@ -210,7 +210,7 @@
           "type": "question",
           "settings": {
             "question": "Can I return my order?",
-            "answer": "<p>You have 14 days from delivery to change your mind. See <a href=\"/pages/delivery-returns#returns\">Delivery & returns</a> for how.</p>"
+            "answer": "<p>Yes. You have 30 days from delivery to change your mind, and returns are free from mainland Great Britain. See <a href=\"/pages/delivery-returns#returns\">Delivery & returns</a> for how.</p>"
           }
         }
       },
