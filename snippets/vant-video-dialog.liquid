@@ -153,15 +153,15 @@
       track.default = true;
       track.src = captionsUrl;
       video.append(track);
+      track.track.mode = 'showing';
     };
 
     const playFile = (dialog, frame, opener, address) => {
       const video = document.createElement('video');
       video.controls = true;
-      video.autoplay = true;
       video.playsInline = true;
+      video.preload = 'auto';
       video.style.cssText = 'width:100%;height:100%;background:#000';
-      addCaptions(video, opener);
 
       const fail = () => {
         const template = dialog.querySelector('[data-vant-video-fallback]');
@@ -173,10 +173,24 @@
         frame.append(message);
       };
       video.addEventListener('error', fail);
-      video.addEventListener('loadeddata', () => clearTimeout(waiting), { once: true });
+      // Captions join once the film has answered, so they can never hold it up
+      video.addEventListener('loadedmetadata', () => {
+        clearTimeout(waiting);
+        addCaptions(video, opener);
+      }, { once: true });
       waiting = setTimeout(fail, 20000);
       video.src = address;
       frame.append(video);
+      return video;
+    };
+
+    // iPhones only allow sound when play() is called during the tap itself; the autoplay setting is ignored.
+    // If a browser still says no, the player stays open with its own play button instead of the error message.
+    const startFilm = (video) => {
+      const started = video.play();
+      if (started) started.catch((error) => {
+        if (error.name === 'NotAllowedError') clearTimeout(waiting);
+      });
     };
 
     document.addEventListener('click', (event) => {
@@ -188,12 +202,14 @@
         event.preventDefault();
         const frame = dialog.querySelector('.vant-video-dialog__frame');
         clear(dialog);
-        if (id.indexOf('https://') === 0) playFile(dialog, frame, opener, id);
+        let film = null;
+        if (id.indexOf('https://') === 0) film = playFile(dialog, frame, opener, id);
         else frame.innerHTML =
           '<iframe src="https://www.youtube-nocookie.com/embed/' +
           encodeURIComponent(id) +
           '?autoplay=1&rel=0&modestbranding=1" title="Vänt video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
         dialog.showModal();
+        if (film) startFilm(film);
         dialog.querySelector('[data-vant-video-close]').focus();
         return;
       }
