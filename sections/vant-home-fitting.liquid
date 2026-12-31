@@ -27,7 +27,11 @@
         {{- s.image | image_url: width: 1800 | image_tag: widths: '500, 750, 1000, 1280, 1800', sizes: '(max-width: 749px) 100vw, 54vw', loading: 'lazy', alt: s.alt -}}
       {%- endif -%}
       {%- if s.video != blank -%}
-        <button type="button" class="vant-hf__play" data-vant-video="{{ s.video | escape }}" aria-label="{{ s.play_label | escape }}">
+        {%- if s.captions_approved and s.captions != blank -%}
+          {%- assign captions_id = 'vant-captions-' | append: section.id -%}
+          <template id="{{ captions_id }}">{{ s.captions | escape }}</template>
+        {%- endif -%}
+        <button type="button" class="vant-hf__play" data-vant-video="{{ s.video | escape }}" data-vant-video-guide="{{ s.link | default: '/pages/fitting-guide' }}"{% if captions_id %} data-vant-video-captions="{{ captions_id }}"{% endif %} aria-label="{{ s.play_label | escape }}">
           <span><svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3v10l8-5z"/></svg></span>
         </button>
       {%- endif -%}
@@ -208,6 +212,9 @@
     { "type": "text", "id": "alt", "label": "Describe the picture" },
     { "type": "text", "id": "video", "label": "Film address", "info": "A Shopify video address starting https://, or a YouTube video ID. It loads only when someone presses play." },
     { "type": "text", "id": "play_label", "label": "Play button name for screen readers", "default": "Play the fitting film" },
+    { "type": "header", "content": "Captions" },
+    { "type": "textarea", "id": "captions", "label": "Captions with timings", "info": "Paste the approved captions file (WebVTT or SRT). Only for a Shopify video; YouTube uses its own captions." },
+    { "type": "checkbox", "id": "captions_approved", "label": "These captions are approved", "info": "Nothing is shown to customers, or added to the page, until this is ticked.", "default": false },
     { "type": "header", "content": "Words" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Watch how it fits" },
     { "type": "textarea", "id": "text", "label": "Text" },
