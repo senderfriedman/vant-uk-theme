@@ -78,7 +78,7 @@
           "disabled": true,
           "settings": {
             "title": "Delivery",
-            "text": "<p>Free delivery to England, Scotland and Wales. We don’t currently deliver to Northern Ireland. Dispatched the next working day and delivered in 3–5 working days.</p>"
+            "text": "<p>Free delivery to England, Scotland and Wales. Delivery to Northern Ireland and the EU can be arranged on request, at an additional charge. Dispatched the next working day and delivered in 3–5 working days.</p>"
           }
         },
         "d7": {
@@ -137,7 +137,7 @@
         "show_quantity": false,
         "unit_label": "box",
         "add_label": "Add to basket",
-        "facts": "Mattress | Not included\nAssembly | Easy to assemble, no tools needed\nDelivery | Free GB delivery, exc. Northern Ireland · dispatched next working day, delivered in 3–5 working days\nReturns | 30-day free returns · 1-year warranty · <a href=\"/pages/delivery-returns#returns\">How returns work</a>",
+        "facts": "Mattress | Not included\nAssembly | Easy to assemble, no tools needed\nDelivery | Free GB delivery · Northern Ireland and EU on request, at extra cost · dispatched next working day, delivered in 3–5 working days\nReturns | 30-day free returns · 1-year warranty · <a href=\"/pages/delivery-returns#returns\">How returns work</a>",
         "tick_1": "Free GB delivery · dispatched next working day, delivered in 3–5 working days",
         "tick_2": "30-day free returns · 1-year warranty",
         "help_link_label": "",

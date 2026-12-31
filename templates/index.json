@@ -446,7 +446,7 @@
           "type": "question",
           "settings": {
             "question": "When will my order arrive?",
-            "answer": "<p>Allow 3–5 working days for delivery in England, Scotland and Wales. <a href=\"/pages/delivery-returns\">Delivery details</a></p>"
+            "answer": "<p>Allow 3–5 working days for free delivery in England, Scotland and Wales. Delivery to Northern Ireland and the EU can be arranged on request, at an additional charge. <a href=\"/pages/delivery-returns\">Delivery details</a></p>"
           }
         },
         "returns": {
