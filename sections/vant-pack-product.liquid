@@ -730,15 +730,21 @@
 
   .vant-pk__size-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0 14px;
     margin-top: 4px;
   }
 
+  /* One row at every width, so nothing moves while the font loads */
   .vant-pk__size-row p {
+    min-width: 0;
     margin: 0;
+    line-height: 1.35;
+  }
+
+  .vant-pk__size-row .vant-pk__quick {
+    flex: none;
   }
 
   .vant-pk__price {
