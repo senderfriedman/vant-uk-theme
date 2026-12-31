@@ -26,16 +26,13 @@
   .vant-video-dialog {
     border: 0;
     padding: 0;
-    width: min(1100px, 92vw);
-    max-width: none;
-    background: #000;
-  }
-
-  /* Video files: keep the close button, which sits above the film, in view at every screen shape */
-  .vant-video-dialog--file {
+    /* The close button sits above the film, so nothing is clipped and short screens leave room for it */
     width: min(1100px, 92vw, (100vh - 120px) * 16 / 9);
+    width: min(1100px, 92vw, (100dvh - 120px) * 16 / 9);
+    max-width: none;
     max-height: none;
     overflow: visible;
+    background: #000;
   }
 
   .vant-video-dialog::backdrop {
@@ -104,6 +101,11 @@
     color: #fff;
     border: 0;
     cursor: pointer;
+  }
+
+  .vant-video-dialog__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
   }
 {% endstylesheet %}
 
@@ -181,9 +183,7 @@
         event.preventDefault();
         const frame = dialog.querySelector('.vant-video-dialog__frame');
         clear(dialog);
-        const isFile = id.indexOf('https://') === 0;
-        dialog.classList.toggle('vant-video-dialog--file', isFile);
-        if (isFile) playFile(dialog, frame, opener, id);
+        if (id.indexOf('https://') === 0) playFile(dialog, frame, opener, id);
         else frame.innerHTML =
           '<iframe src="https://www.youtube-nocookie.com/embed/' +
           encodeURIComponent(id) +
