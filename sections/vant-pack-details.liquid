@@ -217,11 +217,12 @@
     border-bottom: 1px solid var(--pd-line);
   }
 
-  .vant-pd__detail {
+  .vant-pd .vant-pd__detail {
     border-top: 1px solid var(--pd-line);
+    border-bottom: 0;
   }
 
-  .vant-pd__detail summary {
+  .vant-pd .vant-pd__detail summary {
     position: relative;
     padding-block: 15px;
     padding-inline: 0 34px;
@@ -231,23 +232,24 @@
     cursor: pointer;
   }
 
-  .vant-pd__detail summary::-webkit-details-marker {
+  .vant-pd .vant-pd__detail summary::-webkit-details-marker {
     display: none;
   }
 
-  .vant-pd__detail summary::after {
+  .vant-pd .vant-pd__detail summary::after {
     content: '+';
     position: absolute;
     inset-block-start: 14px;
     inset-inline-end: 4px;
   }
 
-  .vant-pd__detail[open] summary::after {
+  .vant-pd .vant-pd__detail[open] summary::after {
     content: '−';
   }
 
-  .vant-pd__detail .vant-rte {
+  .vant-pd .vant-pd__detail .vant-rte {
     padding-bottom: 18px;
+    font-size: 16px;
     color: var(--pd-ink);
   }
 
@@ -301,7 +303,7 @@
       gap: 20px;
     }
 
-    .vant-pd__detail summary {
+    .vant-pd .vant-pd__detail summary {
       font-size: 18px;
     }
   }

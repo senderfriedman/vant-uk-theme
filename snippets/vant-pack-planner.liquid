@@ -201,8 +201,10 @@
   }
 
   .vant-plan__rule--high {
-    inset-block: 0;
-    inset-inline-start: calc(100% + 9px);
+    /* Physical sides: logical ones would follow this label's own vertical writing direction */
+    top: 0;
+    bottom: 0;
+    left: calc(100% + 9px);
     writing-mode: vertical-rl;
   }
 
@@ -387,7 +389,7 @@
     }
 
     .vant-plan__rule--high {
-      inset-inline-start: calc(100% + 4px);
+      left: calc(100% + 4px);
     }
 
     .vant-plan__result {
