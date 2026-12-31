@@ -359,6 +359,13 @@
     display: grid;
   }
 
+  @media screen and (max-width: 1099px) {
+    /* No room for "cm" beside the mattress; the line above and the words below give the unit */
+    .vant-hw__over span {
+      display: none;
+    }
+  }
+
   @media screen and (min-width: 750px) and (max-width: 989px) {
     .vant-hm.vant-hw {
       column-gap: 4vw;
@@ -402,11 +409,6 @@
     .vant-hw__mat {
       min-height: 19px;
       font-size: 12px;
-    }
-
-    /* No room for "cm" beside the mattress; the line above and the words below give the unit */
-    .vant-hw__over span {
-      display: none;
     }
 
     .vant-hw__over--a {
