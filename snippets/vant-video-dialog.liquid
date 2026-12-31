@@ -139,6 +139,7 @@
     };
 
     // Captions typed into the theme editor. Accepts WebVTT, or SRT pasted as it is.
+    // Off until chosen in the video controls, unless the shopper's device is set to show captions.
     const addCaptions = (video, opener) => {
       const source = document.getElementById(opener.getAttribute('data-vant-video-captions') || '');
       let text = source && source.content ? source.content.textContent.trim() : '';
@@ -150,10 +151,8 @@
       track.kind = 'captions';
       track.srclang = 'en-GB';
       track.label = 'English';
-      track.default = true;
       track.src = captionsUrl;
       video.append(track);
-      track.track.mode = 'showing';
     };
 
     const playFile = (dialog, frame, opener, address) => {
