@@ -43,7 +43,7 @@
             "alt": "Neutral upholstered panels extending behind both bedside tables",
             "focus_x": 50,
             "focus_y": 50,
-            "mobile_focus_x": 75,
+            "mobile_focus_x": 82,
             "mirror": false
           }
         },
@@ -66,12 +66,12 @@
       "settings": {
         "eyebrow": "Wall-mounted upholstered headboards",
         "heading": "Go beyond <em>the bed.</em>",
-        "text": "Love your bed but wish the headboard went a little further? Our upholstered panels fit straight onto the wall behind it.",
+        "text": "Keep your bed. Extend the headboard behind your bedside tables with upholstered panels that fit straight onto the wall.",
         "button_label": "Shop headboards from [price]",
         "button_link": "shopify://collections/pre-configured-layouts",
         "price_collection": "pre-configured-layouts",
         "button_fallback": "Shop headboards",
-        "link_label": "Compare widths ↓",
+        "link_label": "Compare widths",
         "link": "#widths",
         "hide_during_bf": true
       }
@@ -85,9 +85,9 @@
             "label": "Headboards",
             "link": "shopify://collections/pre-configured-layouts",
             "image": "shopify://shop_images/vant-style-charcoal-velvet.webp",
-            "zoom": 155,
+            "zoom": 130,
             "focus_x": 2,
-            "focus_y": 33
+            "focus_y": 40
           }
         },
         "beds": {
@@ -106,23 +106,22 @@
           "settings": {
             "label": "Bedside tables",
             "product": "vant-night-stand",
-            "finish": "Black Chrome",
-            "image": "shopify://shop_images/vant-furniture-room-saddle-brown.webp",
-            "zoom": 240,
-            "focus_x": 100,
-            "focus_y": 61
+            "finish": "Walnut Brown Gold",
+            "image": "shopify://shop_images/Summer_Room_-_Brown_Nightstand_Gold_Frame_3K.jpg",
+            "zoom": 100,
+            "focus_x": 50,
+            "focus_y": 60
           }
         },
         "benches": {
           "type": "link",
           "settings": {
             "label": "Bed benches",
-            "product": "vant-upholstered-bed-bench",
-            "finish": "Velvet Gothic Grey",
-            "image": "shopify://shop_images/Oats_Velvet_Bedroom_-_Bed_Bench_-_VDG_Velvet_Gothic_Grey.jpg",
-            "zoom": 230,
-            "focus_x": 86,
-            "focus_y": 74
+            "image": "shopify://shop_images/Summer_Room_-_Bed_Bench_-_Gothic_Grey_-_Breakfast.jpg",
+            "zoom": 100,
+            "focus_x": 50,
+            "focus_y": 50,
+            "link": "shopify://collections/bench"
           }
         }
       },
@@ -359,7 +358,8 @@
         ],
         "link_label": "Order a [fabric] swatch",
         "collection": "order-swatches",
-        "chips_label": "Look at a fabric"
+        "chips_label": "Look at a fabric",
+        "image_alt": "Rolls of upholstery fabric in blues, greys and neutrals"
       }
     },
     "home_room": {

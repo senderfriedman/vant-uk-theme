@@ -54,15 +54,15 @@
         "intro_wall": "Keep the bed you love. [name] covers a [width]cm-wide stretch of the wall behind it, with [rows] padded rows.",
         "intro_near": "Add more panels later.",
         "intro_wide": "Measure your wall before you order.",
-        "price_note": "Complete headboard layout",
-        "includes_text": "Includes [panels] upholstered panels, brackets and fixings.",
+        "price_note": "for the complete layout",
+        "includes_text": "[panels] upholstered panels, brackets and fixings included.",
         "includes_text_check": "Installed layout of [panels] upholstered panels. Brackets and fixings are included.",
         "height_note": "Measure your wall first. [name] needs [height]cm of clear height from where the bottom row starts. Allow for skirting boards, coving and room to fit the panels.",
         "add_label": "Add to basket",
-        "swatch_add_label": "Order a free swatch of this colour",
+        "swatch_add_label": "Add a free swatch",
         "swatch_link_label": "Choose a free swatch",
         "swatch_added_text": "swatch added to your basket.",
-        "swatch_note": "£3.50 postage for swatch orders",
+        "swatch_note": "£3.50 postage",
         "trust_delivery": "Free GB delivery",
         "trust_delivery_note": "Usually 3–5 working days",
         "trust_returns": "14-day returns",
@@ -70,11 +70,7 @@
         "policy_link": "/pages/delivery-returns",
         "photo_note": "Bed and furniture sold separately",
         "photo_note_wall": "Panels shown on a plain wall",
-        "room_image": "shopify://shop_images/vant-home-hero-boucle-ivory.webp",
-        "room_image_alt": "Bedroom with Bouclé Ivory panels covering a wide, tall area of wall behind the bed",
         "room_tag": "Room inspiration",
-        "room_caption_larger": "Room inspiration in Bouclé Ivory, with more panels than [name]",
-        "room_caption": "Room inspiration in Bouclé Ivory. The panel arrangement may differ from [name]",
         "companion_products": [
           "vant-panel-pack-of-4-panels-30-x-46",
           "vant-panel-pack-of-4-panels-39-x-46"
@@ -84,15 +80,18 @@
         "gallery_video": "shopify://files/videos/vant-simplemount-animation.mp4",
         "gallery_video_caption": "Patented SimpleMount fixing · secure aluminium wall brackets",
         "padding_top": 8,
-        "padding_bottom": 64
+        "padding_bottom": 64,
+        "eyebrow": "Ready-made layout",
+        "show_room_views": true,
+        "room_caption_larger": "Room inspiration. The layout and finish may differ from [name]",
+        "room_caption": "Room inspiration. The layout and finish may differ from [name]"
       }
     },
     "why": {
       "type": "vant-layout-why",
       "settings": {
-        "image": "shopify://shop_images/vant-home-hero-boucle-ivory.webp",
-        "image_alt": "Bedroom with Bouclé Ivory panels covering a wide, tall area of wall behind the bed",
-        "caption": "Room inspiration in Bouclé Ivory. The panel arrangement and furniture shown are not part of this layout.",
+        "image_alt": "Pale bedroom with a tall ivory upholstered headboard wall behind the bed",
+        "caption": "Room inspiration. The layout, finish and furniture shown are different from this product.",
         "eyebrow": "Why Vänt?",
         "near_heading": "A headboard that can grow with your room",
         "near_text": "Start at bed width | [bedfit]\nGo wider later | Add panels behind your bedside tables or carry the design further along the wall. Colours can change over time, so check yours is still available.\nTake it with you | Panels and brackets can be taken down and refitted, so you can rearrange them or move them to a new home.",
@@ -105,7 +104,8 @@
         "full_heading": "A full-height headboard behind your bed",
         "full_text": "From low to high | [name] is [rows] padded rows high and covers [size] of wall.\nRearrange it later | Use the same panels in a different arrangement if your bed or room changes.\nTake it with you | Panels and brackets can be taken down and refitted, so you can rearrange them or move them to a new home.",
         "padding_top": 0,
-        "padding_bottom": 72
+        "padding_bottom": 72,
+        "light_room": true
       }
     },
     "fitting": {

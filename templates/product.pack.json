@@ -47,9 +47,9 @@
         "show_breadcrumb": true,
         "crumb_label": "Headboard walls",
         "crumb_link": "shopify://collections/panels",
-        "eyebrow": "Build your own headboard",
+        "eyebrow": "Build your own",
         "heading": "Upholstered headboard panels",
-        "lead": "Each panel is about [width]cm wide and [height]cm high. Brackets and fixings are included.",
+        "lead": "Brackets and fixings included.",
         "width_76": "76",
         "width_91": "91",
         "panel_height": "30",
@@ -65,14 +65,12 @@
         "size_notes": "Double & King\nSingle & Super King",
         "add_label": "Add to basket",
         "max_boxes": 50,
-        "swatch_note": "Free swatches · £3.50 postage",
+        "swatch_note": "£3.50 postage",
         "trust": "Free GB delivery, usually 3–5 working days. 14-day returns.",
         "trust_link_label": "Details",
         "trust_link": "/pages/delivery-returns",
         "pack_caption": "Four [width]cm panels",
-        "room_image": "shopify://shop_images/vant-home-hero-boucle-ivory.webp",
-        "room_image_alt": "Bedroom with Bouclé Ivory panels covering a wide, tall area of wall behind the bed",
-        "room_caption": "Room inspiration in Bouclé Ivory. This wall uses several boxes.",
+        "room_caption": "Room inspiration. The layout and finish may differ.",
         "gallery_video": "shopify://files/videos/vant-simplemount-animation.mp4",
         "gallery_video_caption": "Patented SimpleMount fixing · secure aluminium wall brackets",
         "plan_heading": "Plan your headboard",
@@ -87,7 +85,9 @@
           "the-new-yorker-layout-117-x-69"
         ],
         "padding_top": 8,
-        "padding_bottom": 56
+        "padding_bottom": 56,
+        "size_line": "Four panels, each about [width] × [height]cm",
+        "show_room_views": true
       }
     },
     "fitting": {
