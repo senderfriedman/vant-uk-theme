@@ -1051,7 +1051,9 @@
     display: grid;
     justify-items: end;
     margin: 0;
+    margin-inline-start: auto;
     text-align: end;
+    white-space: nowrap;
   }
 
   .vant-pk__total strong {
@@ -1319,6 +1321,14 @@
 
     .vant-section .vant-pk__title {
       font-size: clamp(32px, 9vw, 44px);
+    }
+
+    .vant-pk__buy {
+      gap: 8px 10px;
+    }
+
+    .vant-pk__qty {
+      grid-template-columns: 44px 38px 44px;
     }
 
     .vant-pk__amount {
