@@ -400,6 +400,9 @@
   <div
     class="header__underlay header__underlay-open"
   ></div>
+  {%- if request.page_type == 'index' -%}
+    <h1 class="visually-hidden">{{ shop.name }}</h1>
+  {%- endif -%}
   {% for row in rows %}
     {% liquid
       assign background = 'background_color_' | append: row
@@ -1861,7 +1864,7 @@
       "options": [
         {
           "value": "auto",
-          "label": "Outline on home, layouts, packs. Red elsewhere"
+          "label": "Outline on the homepage, red elsewhere"
         },
         {
           "value": "red",

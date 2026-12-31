@@ -5,7 +5,6 @@
   @param {number} rows - Panels high
   @param {string} width_label - e.g. "152cm"
   @param {string} height_label - e.g. "117cm"
-  @param {boolean} [narrow_outside] - Mixed widths: put the 76cm columns on the outside, as the layout photos show
 {%- enddoc -%}
 {%- liquid
   assign a = cols_76 | times: 1
@@ -31,7 +30,6 @@
   assign y0 = 380.0 | minus: h_px | divided_by: 2 | plus: 18
   assign row_px = 30 | times: scale
   assign left_b = b | divided_by: 2
-  assign left_a = a | divided_by: 2
   assign x1 = x0 | plus: w_px
   assign y1 = y0 | plus: h_px
   assign mid_x = w_px | divided_by: 2 | plus: x0
@@ -49,13 +47,6 @@
           assign col_cm = 91
         else
           assign col_cm = 76
-        endif
-        if narrow_outside
-          assign before_91 = left_a | plus: b
-          assign col_cm = 91
-          if c <= left_a or c > before_91
-            assign col_cm = 76
-          endif
         endif
         assign col_px = col_cm | times: scale
         assign rw = col_px | minus: 3 | round: 1
