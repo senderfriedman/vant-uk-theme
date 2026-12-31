@@ -5,6 +5,19 @@
   if source == blank
     assign source = collection
   endif
+
+  comment
+    Accent Wall shares this template, so the landing page design is limited to the one chosen collection.
+  endcomment
+  assign landing = false
+  if s.landing_collection != blank and request.page_type == 'collection' and collection.id == s.landing_collection.id
+    assign landing = true
+  endif
+-%}
+{%- if landing -%}
+  {% render 'vant-layouts-landing', section: section, source: source %}
+{%- else -%}
+{%- liquid
   assign sorted = source.products | sort: 'price'
   assign default_key = s.default_group | handleize
   assign lines = settings.vant_bed_groups | newline_to_br | split: '<br />'
@@ -173,6 +186,7 @@
     document.addEventListener('shopify:section:load', (e) => init(e.target.querySelector('[data-vant-layout-grid]')));
   })();
 </script>
+{%- endif -%}
 
 {% stylesheet %}
   .vant-lg .vant-crumbs ol {
@@ -345,7 +359,28 @@
     { "type": "text", "id": "popular_label", "label": "Badge", "default": "Most popular" },
     { "type": "text", "id": "wider_label", "label": "Wider-than-bed tag", "default": "Wider than bed" },
     { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 8 },
-    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 40 }
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 40 },
+    { "type": "header", "content": "Landing page design" },
+    { "type": "collection", "id": "landing_collection", "label": "Use the landing page design on", "info": "Only this collection gets it. Leave empty to turn it off and go back to the simple layout list." },
+    { "type": "image_picker", "id": "landing_image", "label": "Photo", "info": "Any shape fits; 2000px wide or more is best. If the headboard is cut off, set the picture's focal point. Uses the Velvet Sand Storm bedroom if empty." },
+    { "type": "image_picker", "id": "landing_image_phone", "label": "Photo on phones (optional)", "info": "Shown in a wide, shallow frame (for example 1540 × 700px). Uses the main photo if empty." },
+    { "type": "text", "id": "landing_image_alt", "label": "Photo description", "info": "Alternative text, read out by screen readers. If empty, the description saved with the picture is used." },
+    { "type": "checkbox", "id": "landing_look_show", "label": "Show a “Shop this look” link", "default": false, "info": "A small link under the photo with the product's name and current price." },
+    { "type": "product", "id": "landing_look_product", "label": "Product in the photo", "info": "Choose the layout the photo shows. The link is hidden if this is empty or the product is sold out." },
+    { "type": "text", "id": "landing_look_label", "label": "Link wording", "default": "Shop this look", "visible_if": "{{ section.settings.landing_look_show }}" },
+    { "type": "text", "id": "landing_eyebrow", "label": "Small label", "default": "Ready-made layouts" },
+    { "type": "inline_richtext", "id": "landing_heading", "label": "Main heading", "default": "Wall-mounted upholstered headboards" },
+    { "type": "richtext", "id": "landing_text", "label": "Text" },
+    { "type": "text", "id": "landing_facts", "label": "Short facts", "default": "7 fabrics · Up to 26 colours · Brackets and fixings included" },
+    { "type": "textarea", "id": "landing_steps", "label": "Steps", "info": "One per line: title | text. Above the layouts on desktop, below them on phones." },
+    { "type": "text", "id": "landing_choose_heading", "label": "Selector heading", "default": "Choose your layout" },
+    { "type": "textarea", "id": "landing_groups", "label": "Group wording", "info": "One per line: link key | name shown (empty keeps the usual name) | note. This never changes the links or which products are in a group." },
+    { "type": "text", "id": "landing_price_note", "label": "Note above the layouts", "default": "Prices include all panels, brackets and fixings." },
+    { "type": "text", "id": "landing_grid_note", "label": "Note below the layouts" },
+    { "type": "textarea", "id": "landing_promises", "label": "Delivery and returns", "info": "One per line: icon | text | link. Icons: delivery, returns, warranty." },
+    { "type": "richtext", "id": "landing_guide_measure", "label": "Size guide: extension each side" },
+    { "type": "richtext", "id": "landing_guide_wall", "label": "Size guide: checking the wall" },
+    { "type": "richtext", "id": "landing_guide_later", "label": "Size guide: adding panels later" }
   ],
   "presets": [{ "name": "Vänt layouts by bed size" }]
 }

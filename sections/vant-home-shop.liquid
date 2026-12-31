@@ -1,0 +1,163 @@
+{% comment %}
+  Section contract.
+  The four picture links directly under the homepage hero.
+  @example
+  <!-- templates/index.json: "Shop link" blocks, each with a photo and a product finish or link -->
+{% endcomment %}
+{% render 'vant-home-base' %}
+<nav class="vant-hm vant-hs" aria-label="{{ section.settings.label | escape }}">
+  <ul class="vant-hs__list" role="list">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign b = block.settings
+        assign p = b.product
+        assign v = nil
+        assign url = b.link
+        assign image = b.image
+        if p != blank
+          capture pick
+            render 'vant-home-variant', product: p, finish: b.finish
+          endcapture
+          assign pick = pick | strip | split: '|'
+          for one in p.variants
+            assign id = one.id | append: ''
+            if id == pick[0]
+              assign v = one
+              break
+            endif
+          endfor
+          if v != blank
+            if image == blank
+              assign image = v.featured_image
+            endif
+          endif
+          if image == blank
+            assign image = p.featured_image
+          endif
+          if url == blank
+            assign url = p.url
+            if v != blank and v.available
+              assign url = v.url
+            endif
+          endif
+        endif
+        assign zoom = b.zoom | divided_by: 100.0
+        assign size_d = zoom | times: 22 | ceil
+        assign size_m = zoom | times: 46 | ceil
+        assign sizes = '(max-width: 749px) ' | append: size_m | append: 'vw, ' | append: size_d | append: 'vw'
+      -%}
+      <li {{ block.shopify_attributes }}>
+        <a class="vant-hs__link" href="{{ url | default: '#' }}">
+          <span class="vant-hm-crop vant-hs__pic" style="--fx: {{ b.focus_x }}%; --fy: {{ b.focus_y }}%; --zoom: {{ zoom }};">
+            {%- if image != blank -%}
+              {{- image | image_url: width: 2000 | image_tag: widths: '360, 540, 720, 1000, 1400, 2000', sizes: sizes, loading: 'lazy', alt: '' -}}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </span>
+          <span class="vant-hs__label">{{ b.label | escape }}{% render 'vant-arrow' %}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>
+
+{% stylesheet %}
+  .vant-hm.vant-hs {
+    padding-block: 2.25vw 0;
+  }
+
+  .vant-hs__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6vw;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vant-hm .vant-hs__link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .vant-hm .vant-hs__link:hover {
+    opacity: 1;
+  }
+
+  .vant-hs__pic {
+    aspect-ratio: 1.52;
+    margin-block-end: 12px;
+  }
+
+  .vant-hs__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--hm-serif);
+    font-size: clamp(19px, 1.65vw, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vant-hm .vant-hs__pic img {
+      transition: transform 0.45s ease;
+    }
+
+    .vant-hm .vant-hs__link:hover img {
+      transform: scale(calc(var(--zoom) * 1.045));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-hm.vant-hs {
+      padding-block: 20px 0;
+    }
+
+    .vant-hs__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 12px;
+    }
+
+    .vant-hs__pic {
+      aspect-ratio: 1.52;
+      margin-block-end: 7px;
+    }
+
+    .vant-hs__label {
+      font-size: clamp(18px, 4.6vw, 24px);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: shop links",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Name for screen readers", "default": "Shop by category" }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Shop link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Headboards" },
+        { "type": "header", "content": "Where it goes" },
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "finish", "label": "Finish in the photo", "info": "As on the product page, e.g. Black Chrome. The link opens that finish while it is in stock." },
+        { "type": "url", "id": "link", "label": "Or another link", "info": "Used instead of the product." },
+        { "type": "header", "content": "Photo" },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Leave empty to use the product’s own photo of that finish." },
+        { "type": "range", "id": "zoom", "label": "Zoom in", "min": 100, "max": 300, "step": 5, "unit": "%", "default": 100 },
+        { "type": "range", "id": "focus_x", "label": "Left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "focus_y", "label": "Top to bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home: shop links", "blocks": [{ "type": "link" }] }]
+}
+{% endschema %}

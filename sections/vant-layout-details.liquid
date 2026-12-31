@@ -1,0 +1,234 @@
+{%- comment -%}
+  Section contract.
+  "How it goes up" beside "Product details" on ready-made layout pages.
+  Steps and drop-downs are blocks; sizes, arrangement and box contents are filled in from the product.
+  @example
+  <!-- templates/product.panels.json, section "fitting" -->
+{%- endcomment -%}
+{% render 'vant-base' %}
+{% render 'vant-video-dialog' %}
+{%- liquid
+  assign s = section.settings
+  capture facts
+    render 'vant-layout-facts', product: product
+  endcapture
+  capture group
+    render 'vant-bed-group', product: product
+  endcapture
+  capture profile
+    render 'vant-layout-profile', facts: facts, group: group
+  endcapture
+-%}
+<div
+  class="section section--page-width vant-section"
+  style="--vant-pt: {{ s.padding_top }}px; --vant-pb: {{ s.padding_bottom }}px;"
+>
+  <div class="vant-ld">
+    <div>
+      {%- if s.eyebrow != blank -%}
+        <p class="vant-ld__eyebrow">{% capture eyebrow %}{% render 'vant-layout-fill', text: s.eyebrow, facts: facts, profile: profile %}{% endcapture %}{{ eyebrow | strip | escape }}</p>
+      {%- endif -%}
+      <h2 class="vant-ld__heading">{{ s.heading | escape }}</h2>
+      <ol class="vant-ld__steps">
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'step' -%}{%- continue -%}{%- endif -%}
+          <li {{ block.shopify_attributes }}>
+            <span class="vant-ld__num" aria-hidden="true">{{ forloop.index }}</span>
+            <div class="vant-rte">{% render 'vant-layout-fill', text: block.settings.text, facts: facts, profile: profile %}</div>
+          </li>
+        {%- endfor -%}
+      </ol>
+      <p class="vant-ld__links">
+        {%- if s.youtube_id != blank -%}
+          <button type="button" class="vant-ld__link" data-vant-video="{{ s.youtube_id | escape }}">{{ s.film_label | escape }}</button>
+        {%- endif -%}
+        {%- if s.link_label != blank -%}
+          <a class="vant-ld__link" href="{{ s.link | default: '/pages/fitting-guide' }}">{{ s.link_label | escape }}</a>
+        {%- endif -%}
+      </p>
+    </div>
+    <div>
+      <h2 class="vant-ld__heading">{{ s.details_heading | escape }}</h2>
+      <div class="vant-ld__details">
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'detail' -%}{%- continue -%}{%- endif -%}
+          {%- comment -%} vant-pdp__detail keeps the existing "detail opened" reporting in vant-clarity.js {%- endcomment -%}
+          <details class="vant-ld__detail vant-pdp__detail" {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.title | escape }}</summary>
+            <div class="vant-rte">{% render 'vant-layout-fill', text: block.settings.text, facts: facts, profile: profile %}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .vant-ld {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px 7%;
+  }
+
+  .vant-ld__eyebrow {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: #2e2a2b;
+  }
+
+  .vant-section .vant-ld__heading {
+    margin-bottom: 18px;
+    font-size: clamp(30px, 3vw, 44px);
+    line-height: 1.06;
+  }
+
+  .vant-ld__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vant-ld__steps li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 14px 0;
+    font-size: 16px;
+    line-height: 1.45;
+    color: #2e2a2b;
+  }
+
+  .vant-ld__num {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #8d8683;
+    border-radius: 50%;
+  }
+
+  .vant-ld__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 0;
+  }
+
+  .vant-ld__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    color: #2e2a2b;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+  }
+
+  .vant-ld__details {
+    border-top: 1px solid #dcd8d5;
+  }
+
+  .vant-ld__detail {
+    border-bottom: 1px solid #dcd8d5;
+  }
+
+  .vant-ld__detail summary {
+    position: relative;
+    padding-block: 15px;
+    padding-inline: 0 32px;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 500;
+    color: #2e2a2b;
+    cursor: pointer;
+  }
+
+  .vant-ld__detail summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .vant-ld__detail summary::after {
+    content: '+';
+    position: absolute;
+    inset-inline-start: auto;
+    inset-inline-end: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    font-weight: 300;
+  }
+
+  .vant-ld__detail[open] summary::after {
+    content: '−';
+  }
+
+  .vant-ld__detail .vant-rte {
+    padding: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .vant-ld__detail a {
+    color: #2e2a2b;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .vant-ld :is(button, a, summary):focus-visible {
+    outline: 2px solid #2e2a2b;
+    outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-ld {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Vänt fitting and details",
+  "tag": "section",
+  "settings": [
+    { "type": "paragraph", "content": "In the wording below, [name], [size], [width], [height], [arrangement], [panels] and [kit] (box contents) are filled in for each layout." },
+    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Fitting [name]" },
+    { "type": "text", "id": "heading", "label": "Fitting heading", "default": "How it goes up" },
+    { "type": "text", "id": "youtube_id", "label": "Film YouTube ID", "default": "g2ugde7Zth8" },
+    { "type": "text", "id": "film_label", "label": "Film link", "default": "Watch the fitting video (1 min)" },
+    { "type": "text", "id": "link_label", "label": "Guide link", "default": "See the full fitting guide" },
+    { "type": "url", "id": "link", "label": "Guide page" },
+    { "type": "text", "id": "details_heading", "label": "Details heading", "default": "Product details" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 140, "step": 4, "unit": "px", "default": 72 }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Fitting step",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Fix the supplied brackets to the wall.</p>" }
+      ]
+    },
+    {
+      "type": "detail",
+      "name": "Detail (drop-down)",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Dimensions" },
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,389 @@
+{% comment %}
+  Section contract.
+  Homepage opening photograph(s) with the page's main heading. Photos change by hand only.
+  @example
+  <!-- templates/index.json: one or more "Photo" blocks; arrows appear when there are two or more -->
+{% endcomment %}
+{%- unless settings.vant_bf_on and section.settings.hide_during_bf -%}
+{% render 'vant-home-base', preload: true %}
+{%- liquid
+  assign s = section.settings
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign label = s.button_label
+  if label contains '[price]'
+    capture low
+      render 'vant-home-min', collection: s.price_collection
+    endcapture
+    assign low = low | strip
+    if low == ''
+      assign label = s.button_fallback
+    else
+      assign label = label | replace: '[price]', low
+    endif
+  endif
+-%}
+<vant-home-slides class="vant-hm vant-hh">
+  <div class="vant-hh__media">
+    {%- for block in slides -%}
+      {%- liquid
+        assign b = block.settings
+        assign image = b.image
+        assign alt = b.alt | default: image.alt
+      -%}
+      <div
+        class="vant-hh__slide{% if b.mirror %} vant-hh__slide--mirror{% endif %}"
+        data-slide
+        data-index="{{ forloop.index0 }}"
+        style="--fx: {{ b.focus_x }}%; --fy: {{ b.focus_y }}%; --px: {{ b.mobile_focus_x }}%;"
+        {% unless forloop.first %}hidden{% endunless %}
+        {{ block.shopify_attributes }}
+      >
+        {%- if image != blank -%}
+          <picture>
+            {%- if b.mobile_image != blank -%}
+              <source
+                media="(max-width: 749px)"
+                srcset="{{ b.mobile_image | image_url: width: 600 }} 600w, {{ b.mobile_image | image_url: width: 900 }} 900w, {{ b.mobile_image | image_url: width: 1300 }} 1300w"
+                sizes="100vw"
+              >
+            {%- else -%}
+              {%- liquid
+                # Phones: ask Shopify for just the part of the wide photo that will be seen (a little wider than tall)
+                assign cw = image.height | times: 1.24 | round
+                if cw > image.width
+                  assign cw = image.width
+                endif
+                assign cl = image.width | minus: cw | times: b.mobile_focus_x | divided_by: 100
+              -%}
+              <source
+                media="(max-width: 520px)"
+                srcset="{{ image | image_url: width: 640, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 640w, {{ image | image_url: width: 820, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 820w, {{ image | image_url: width: 1000, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 1000w"
+                sizes="100vw"
+              >
+            {%- endif -%}
+            {%- if forloop.first -%}
+              {{- image | image_url: width: 2400 | image_tag: widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: alt -}}
+            {%- else -%}
+              {{- image | image_url: width: 2400 | image_tag: widths: '900, 1200, 1600, 2000, 2400', sizes: '100vw', loading: 'lazy', alt: alt -}}
+            {%- endif -%}
+          </picture>
+        {%- else -%}
+          {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+
+  <div class="vant-hh__copy">
+    {%- if s.eyebrow != blank -%}<p class="vant-hh__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
+    {%- if s.heading != blank -%}<h1 class="vant-hm-h vant-hh__h">{{ s.heading }}</h1>{%- endif -%}
+    {%- if s.text != blank -%}<p class="vant-hh__text">{{ s.text | escape }}</p>{%- endif -%}
+    <div class="vant-hh__actions">
+      {%- if label != blank and s.button_link != blank -%}
+        <a class="vant-hm-btn vant-hm-btn--light" href="{{ s.button_link }}">{{ label | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+      {%- endif -%}
+      {%- if s.link_label != blank and s.link != blank -%}
+        <a class="vant-hm-link vant-hh__jump" href="{{ s.link }}">{{ s.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if slides.size > 1 -%}
+    <div class="vant-hh__switch" data-controls hidden>
+      <span class="vant-hh__count" aria-hidden="true"><span data-count>01</span> / {{ slides.size | prepend: '0' | slice: -2, 2 }}</span>
+      <button type="button" data-step="-1" aria-label="Previous bedroom photo"><span aria-hidden="true">←</span></button>
+      <button type="button" data-step="1" aria-label="Next bedroom photo"><span aria-hidden="true">→</span></button>
+    </div>
+    <p class="visually-hidden" data-status data-label="Photo" role="status"></p>
+  {%- endif -%}
+</vant-home-slides>
+<script type="module" src="{{ 'vant-home.js' | asset_url }}"></script>
+{%- endunless -%}
+
+{% stylesheet %}
+  .vant-hm.vant-hh {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: clamp(535px, 44.5vw, 860px);
+    padding-block: 48px;
+    background: #4a3c31;
+    color: #fff;
+  }
+
+  .vant-hh__media,
+  .vant-hh__slide {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .vant-hh__media {
+    overflow: hidden;
+  }
+
+  .vant-hh__slide[hidden] {
+    display: none;
+  }
+
+  .vant-hm .vant-hh__slide :is(img, svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--fx) var(--fy);
+  }
+
+  .vant-hh__slide picture {
+    display: block;
+    height: 100%;
+  }
+
+  .vant-hh__slide--mirror picture {
+    transform: scaleX(-1);
+  }
+
+  .vant-hh__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #1b110bdb, #1b110bba 30%, #1b110b80 44%, transparent 68%),
+      linear-gradient(0deg, #20140b80, transparent 22%);
+  }
+
+  .vant-hm .vant-hh__eyebrow {
+    margin-block-end: 22px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  .vant-hm .vant-hm-h.vant-hh__h {
+    font-size: clamp(74px, 7vw, 128px);
+    line-height: 0.94;
+  }
+
+  .vant-hm .vant-hm-h.vant-hh__h em {
+    display: block;
+  }
+
+  .vant-hm .vant-hh__text {
+    max-width: 390px;
+    margin-block: 24px 30px;
+    font-size: 20px;
+  }
+
+  .vant-hh__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 26px;
+  }
+
+  .vant-hh__switch {
+    position: absolute;
+    inset-block-end: 26px;
+    inset-inline-end: 4vw;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .vant-hh__switch[hidden] {
+    display: none;
+  }
+
+  .vant-hh__count {
+    margin-inline-end: 10px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vant-hh__switch button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #ffffffb3;
+    border-radius: 50%;
+    background: #21170e8c;
+    color: #fff;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .vant-hm.vant-hh :is(a, button):focus-visible {
+    outline-color: #fff;
+    box-shadow: 0 0 0 4px #302820;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vant-hh__slide {
+      animation: vant-hh-in 0.5s ease;
+    }
+
+    .vant-hh__slide:first-child {
+      animation: none;
+    }
+
+    @keyframes vant-hh-in {
+      from {
+        opacity: 0.35;
+      }
+    }
+  }
+
+  @media screen and (max-width: 989px) {
+    .vant-hm.vant-hh {
+      min-height: 560px;
+    }
+
+    .vant-hh__media::after {
+      background:
+        linear-gradient(90deg, #1b110be0, #1b110bcc 45%, #1b110b8c 62%, transparent 88%),
+        linear-gradient(0deg, #20140b80, transparent 22%);
+    }
+
+    .vant-hm .vant-hm-h.vant-hh__h {
+      font-size: 68px;
+    }
+
+    .vant-hm .vant-hh__text {
+      max-width: 340px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    /* The photo comes first with nothing over the headboard, and the words sit below it */
+    .vant-hm.vant-hh {
+      --hh-photo: clamp(265px, 81vw, 420px);
+
+      display: block;
+      min-height: 0;
+      padding: 0;
+      background: #ede7df;
+      color: var(--hm-ink);
+    }
+
+    .vant-hh__media {
+      position: relative;
+      z-index: 0;
+      height: var(--hh-photo);
+    }
+
+    .vant-hh__slide {
+      z-index: 0;
+    }
+
+    .vant-hm .vant-hh__slide :is(img, svg) {
+      object-position: var(--px) 50%;
+    }
+
+    .vant-hh__media::after {
+      display: none;
+    }
+
+    .vant-hh__copy {
+      padding: 23px var(--hm-pad) 27px;
+    }
+
+    .vant-hm .vant-hh__eyebrow {
+      margin-block-end: 11px;
+      font-size: 11px;
+      letter-spacing: 0.09em;
+    }
+
+    .vant-hm .vant-hm-h.vant-hh__h {
+      font-size: clamp(34px, 10.7vw, 60px);
+      line-height: 1;
+    }
+
+    .vant-hm .vant-hm-h.vant-hh__h em {
+      display: inline;
+    }
+
+    .vant-hm .vant-hh__text {
+      max-width: 34em;
+      margin-block: 12px 16px;
+      font-size: 16px;
+      line-height: 1.42;
+    }
+
+    .vant-hh__actions {
+      gap: 8px 10px;
+    }
+
+    .vant-hh .vant-hh__jump {
+      font-size: 15px;
+    }
+
+    .vant-hh .vant-hh__actions .vant-hm-btn {
+      gap: 6px;
+      padding-inline: 11px;
+      font-size: 15px;
+      background: var(--hm-red);
+      color: #fff;
+    }
+
+    .vant-hh__count {
+      display: none;
+    }
+
+    .vant-hh__switch {
+      inset-block: calc(var(--hh-photo) - 54px) auto;
+      inset-inline-end: 10px;
+      gap: 8px;
+    }
+
+    .vant-hm.vant-hh .vant-hh__copy a:focus-visible {
+      outline-color: var(--hm-ink);
+      box-shadow: 0 0 0 4px #ede7df;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: opening photo",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "Words" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above the heading", "default": "Wall-mounted upholstered headboards" },
+    { "type": "inline_richtext", "id": "heading", "label": "Page heading", "info": "Italic text is shown in the italic serif.", "default": "Go beyond <em>the bed.</em>" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "header", "content": "Button and link" },
+    { "type": "text", "id": "button_label", "label": "Button label", "info": "[price] shows the lowest price you can buy today from the collection below.", "default": "Shop headboards from [price]" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "collection", "id": "price_collection", "label": "Collection for the “from” price" },
+    { "type": "text", "id": "button_fallback", "label": "Button label if there is no price", "default": "Shop headboards" },
+    { "type": "text", "id": "link_label", "label": "Second link label" },
+    { "type": "text", "id": "link", "label": "Second link", "info": "A page address, or #widths to jump down to the width comparison." },
+    { "type": "header", "content": "Black Friday and Christmas" },
+    { "type": "checkbox", "id": "hide_during_bf", "label": "Hide while the sale is on", "info": "The sale hero takes its place.", "default": true }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Photo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Wide, at least 2000px across." },
+        { "type": "image_picker", "id": "mobile_image", "label": "Phone photo", "info": "Optional, a little wider than it is tall. Without one, phones show part of the main photo." },
+        { "type": "text", "id": "alt", "label": "Describe the photo", "info": "Read aloud to blind visitors." },
+        { "type": "header", "content": "Which part to keep in view" },
+        { "type": "range", "id": "focus_x", "label": "Left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "focus_y", "label": "Top to bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "mobile_focus_x", "label": "Left to right on phones", "info": "Phones show the photo above the words.", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "checkbox", "id": "mirror", "label": "Mirror the photo", "info": "Use when the bed is on the left, behind the words.", "default": false }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home: opening photo", "blocks": [{ "type": "slide" }] }]
+}
+{% endschema %}

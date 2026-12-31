@@ -1,0 +1,230 @@
+{% comment %}
+  Section contract.
+  A photo of the fabric rolls, a few fabrics to look at, a sample of the chosen one and a link that opens the swatch page with that colour ready to order.
+  @example
+  <!-- templates/index.json: choose swatch products in the section settings; the first is shown on top -->
+{% endcomment %}
+{% render 'vant-home-base' %}
+{%- liquid
+  assign s = section.settings
+  assign shown = 0
+-%}
+<vant-home-fabric class="vant-hm vant-hb" id="fabric">
+  {%- capture chips -%}
+    {%- for p in s.swatches -%}
+      {%- if p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+      {%- capture url -%}{{ s.collection.url | default: '/collections/order-swatches' }}?colour={{ p.handle }}{%- endcapture -%}
+      {%- if shown == 0 -%}{%- assign first_url = url -%}{%- assign first_name = p.title -%}{%- endif -%}
+      <button type="button" data-chip data-name="{{ p.title | escape }}" data-url="{{ url | escape }}" aria-label="{{ p.title | escape }}" aria-pressed="{% if shown == 0 %}true{% else %}false{% endif %}">
+        {{- p.featured_image | image_url: width: 240, height: 240, crop: 'center' | image_tag: widths: '80, 160, 240', sizes: '64px', loading: 'lazy', alt: '' -}}
+      </button>
+      {%- assign shown = shown | plus: 1 -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <div class="vant-hb__copy">
+    {%- if s.heading != blank -%}<h2 class="vant-hm-h">{{ s.heading }}</h2>{%- endif -%}
+    {%- if s.text != blank -%}<div class="vant-hb__text">{{ s.text }}</div>{%- endif -%}
+    <div class="vant-hb__chips" role="group" aria-label="{{ s.chips_label | escape }}" data-chips hidden>{{ chips }}</div>
+    {%- if first_url != blank -%}
+      {%- assign parts = s.link_label | escape | split: '[fabric]' -%}
+      <a class="vant-hm-link" href="{{ first_url | escape }}" data-link>{{ parts[0] }}<span data-label>{{ first_name | escape }}</span>{{ parts[1] }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+    {%- endif -%}
+  </div>
+  <div class="vant-hb__visual">
+    {%- if s.image != blank -%}
+      {{- s.image | image_url: width: 1800 | image_tag: widths: '400, 600, 900, 1200, 1800', sizes: '(max-width: 749px) 100vw, 50vw', loading: 'lazy', alt: s.image_alt, class: 'vant-hb__photo' -}}
+    {%- else -%}
+      {%- assign rolls = 'vant-swatch-rolls.webp' | asset_url -%}
+      <img
+        class="vant-hb__photo"
+        src="{{ rolls }}&width=900"
+        srcset="{{ rolls }}&width=400 400w, {{ rolls }}&width=600 600w, {{ rolls }}&width=900 900w, {{ rolls }}&width=1200 1200w, {{ rolls }}&width=1800 1800w"
+        sizes="(max-width: 749px) 100vw, 50vw"
+        width="1800"
+        height="860"
+        loading="lazy"
+        alt="{{ s.image_alt | escape }}"
+      >
+    {%- endif -%}
+  <div class="vant-hb__samples" aria-hidden="true">
+    {%- assign shown = 0 -%}
+    {%- for p in s.swatches -%}
+      {%- if p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+      {%- liquid
+        assign place = 'away'
+        if shown == 0
+          assign place = 'front'
+        elsif shown == 1
+          assign place = 'middle'
+        elsif shown == 3
+          assign place = 'back'
+        endif
+        assign shown = shown | plus: 1
+      -%}
+      <div class="vant-hb__sample" data-sample data-place="{{ place }}">
+        {{- p.featured_image | image_url: width: 1100 | image_tag: widths: '150, 300, 450', sizes: '(max-width: 749px) 25vw, 12vw', loading: 'lazy', alt: '' -}}
+      </div>
+    {%- endfor -%}
+  </div>
+  </div>
+</vant-home-fabric>
+<script type="module" src="{{ 'vant-home.js' | asset_url }}"></script>
+
+{% stylesheet %}
+  .vant-hm.vant-hb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    padding-block: 0;
+    padding-inline-end: 0;
+    overflow: hidden;
+    background: var(--hm-sand);
+    scroll-margin-block-start: 80px;
+  }
+
+  .vant-hb__copy {
+    align-self: center;
+    padding-block: 5.5vw;
+    padding-inline-end: 4vw;
+  }
+
+  .vant-hm.vant-hb .vant-hb__copy .vant-hm-h {
+    font-size: clamp(38px, 3.7vw, 64px);
+  }
+
+  .vant-hm .vant-hb__text p {
+    max-width: 455px;
+    margin-block: 15px;
+  }
+
+  .vant-hb__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block-end: 18px;
+  }
+
+  .vant-hb__chips[hidden] {
+    display: none;
+  }
+
+  .vant-hm .vant-hb__chips button {
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .vant-hm .vant-hb__chips button[aria-pressed='true'] {
+    border-color: var(--hm-ink);
+  }
+
+  .vant-hm .vant-hb__chips img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .vant-hb__visual {
+    position: relative;
+    min-height: 460px;
+  }
+
+  .vant-hm .vant-hb__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The chosen fabric, laid over the corner of the photo */
+  .vant-hb__sample {
+    position: absolute;
+    inset-block-end: 26px;
+    inset-inline-start: 26px;
+    overflow: hidden;
+    width: clamp(84px, 11vw, 168px);
+    aspect-ratio: 0.8;
+    border: 5px solid #fff;
+    box-shadow: 0 5px 18px #261b1247;
+  }
+
+  /* Zoomed slightly so the zig-zag edge of the swatch photo stays out of sight */
+  .vant-hm .vant-hb__sample img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+  }
+
+  .vant-hb__sample:not([data-place='front']) {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-hm.vant-hb {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      padding-inline-end: var(--hm-pad);
+    }
+
+    .vant-hb__copy {
+      padding-block: 26px 32px;
+      padding-inline-end: 0;
+    }
+
+    .vant-hm.vant-hb .vant-hb__copy .vant-hm-h {
+      font-size: clamp(32px, 9.4vw, 48px);
+    }
+
+    .vant-hb__chips {
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .vant-hm .vant-hb__chips button {
+      flex: 0 1 68px;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    .vant-hb__visual {
+      min-height: 0;
+      margin-inline: calc(-1 * var(--hm-pad));
+      aspect-ratio: 1.75;
+    }
+
+    .vant-hb__sample {
+      inset-block-end: 14px;
+      inset-inline-start: 5vw;
+      width: 76px;
+      border-width: 4px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: fabrics",
+  "tag": "section",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Which fabric feels right?" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Uses the fabric rolls photo if empty." },
+    { "type": "text", "id": "image_alt", "label": "Describe the photo", "default": "Rolls of upholstery fabric in blues, greys and neutrals" },
+    { "type": "product_list", "id": "swatches", "label": "Fabrics to show", "info": "Choose swatch products. Drag to reorder: the first one is shown on top.", "limit": 6 },
+    { "type": "text", "id": "link_label", "label": "Link label", "info": "[fabric] is replaced with the chosen fabric.", "default": "Order a [fabric] swatch" },
+    { "type": "collection", "id": "collection", "label": "Swatch page" },
+    { "type": "text", "id": "chips_label", "label": "Name of the choices for screen readers", "default": "Look at a fabric" }
+  ],
+  "presets": [{ "name": "Home: fabrics" }]
+}
+{% endschema %}

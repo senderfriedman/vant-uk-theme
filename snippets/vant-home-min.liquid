@@ -1,0 +1,47 @@
+{%- doc -%}
+  Prints the lowest price that can be bought today, in the visitor's currency. Prints nothing if everything is sold out.
+
+  @param {object} [collection] - Look across every product in this collection
+  @param {object} [product] - Or look in one product
+  @param {string} [match] - With product: only count variants whose name contains this word, e.g. "Chrome"
+
+  @example
+  {% render 'vant-home-min', collection: section.settings.collection %}
+{%- enddoc -%}
+{%- liquid
+  assign low = -1
+  if product != blank
+    assign word = match | default: '' | downcase
+    for v in product.variants
+      assign name = v.title | downcase
+      if v.available
+        if word == '' or name contains word
+          if low == -1 or v.price < low
+            assign low = v.price
+          endif
+        endif
+      endif
+    endfor
+  elsif collection != blank
+    paginate collection.products by 100
+      for p in collection.products
+        if p.available
+          if p.price_varies
+            for v in p.variants
+              if v.available
+                if low == -1 or v.price < low
+                  assign low = v.price
+                endif
+              endif
+            endfor
+          elsif low == -1 or p.price < low
+            assign low = p.price
+          endif
+        endif
+      endfor
+    endpaginate
+  endif
+  if low > 0
+    echo low | money_without_trailing_zeros
+  endif
+-%}

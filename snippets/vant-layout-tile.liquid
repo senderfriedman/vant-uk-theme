@@ -1,0 +1,149 @@
+{%- doc -%}
+  Ready-made layout card for the headboard landing page: front-on photo, name and price, and size. The whole card is the link.
+  Separate from vant-layout-card, which the product, basket and Christmas pages share.
+  @param {object} product - Layout product
+  @param {string} [sizes] - sizes attribute for the image
+  @example
+  {% render 'vant-layout-tile', product: product, sizes: '46vw' %}
+{%- enddoc -%}
+{%- liquid
+  capture facts
+    render 'vant-layout-facts', product: product
+  endcapture
+  assign f = facts | split: '|'
+  assign width_cm = f[0] | times: 1
+  assign name = f[2] | remove: ' layout' | remove_first: 'The '
+
+  assign img = product.featured_image
+-%}
+<a class="vant-lt" href="{{ product.url }}">
+  <span class="vant-lt__media">
+    {%- if img != blank -%}
+      {{ img | image_url: width: 900 | image_tag: widths: '200, 300, 400, 600, 900', sizes: sizes, loading: 'lazy', alt: '', class: 'vant-lt__img' }}
+    {%- endif -%}
+  </span>
+  <span class="vant-lt__body">
+    <span class="vant-lt__top">
+      <span class="vant-lt__name">{{ name | default: product.title | escape }}</span>
+      <span class="vant-lt__price">
+        {%- if product.available -%}
+          {%- liquid
+            assign amount = product.price_min | money_without_trailing_zeros
+            if product.price_varies
+              echo 'from ' | append: amount
+            else
+              echo amount
+            endif
+          -%}
+        {%- else -%}
+          {{ 'products.product.sold_out' | t }}
+        {%- endif -%}
+      </span>
+    </span>
+    {%- render 'vant-bf-tag' -%}
+    {%- if width_cm > 0 -%}
+      <span class="vant-lt__size">{{ f[0] }} × {{ f[1] }}cm <span class="vant-lt__go" aria-hidden="true">↗</span></span>
+    {%- endif -%}
+  </span>
+</a>
+
+{% stylesheet %}
+  .vant-lt {
+    display: block;
+    min-width: 0;
+    color: #2e2a2b;
+    text-decoration: none;
+  }
+
+  .vant-lt:focus-visible {
+    outline: 2px solid #2e2a2b;
+    outline-offset: 3px;
+  }
+
+  .vant-lt__media {
+    display: block;
+    overflow: hidden;
+    background: #f5f3ef;
+  }
+
+  .vant-lt__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+  }
+
+  .vant-lt__body {
+    display: block;
+    padding-top: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .vant-lt__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 10px;
+  }
+
+  .vant-lt__name {
+    font-family: 'Vant Home Serif', 'Times New Roman', Times, serif;
+    font-size: 25px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .vant-lt__price {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .vant-lt__size {
+    display: block;
+    margin-top: 3px;
+    color: #5c5657;
+  }
+
+  .vant-lt__go {
+    display: inline-block;
+    margin-inline-start: 4px;
+  }
+
+  [dir='rtl'] .vant-lt__go {
+    transform: scaleX(-1);
+  }
+
+  .vant-lt:hover .vant-lt__name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vant-lt__img {
+      transition: transform 0.4s ease;
+    }
+
+    .vant-lt:hover .vant-lt__img {
+      transform: scale(1.025);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-lt__body {
+      padding-top: 9px;
+      font-size: 14px;
+    }
+
+    .vant-lt__name {
+      font-size: 21px;
+    }
+
+    .vant-lt__price {
+      font-size: 15px;
+    }
+  }
+{% endstylesheet %}

@@ -2207,7 +2207,7 @@
         "type": "text",
         "id": "vant_cart_trust",
         "label": "Line under the total",
-        "default": "14-day returns · 1-year warranty · Secure checkout"
+        "default": "30-day free returns · 1-year warranty · Secure checkout"
       },
       {
         "type": "text",

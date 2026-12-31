@@ -1,0 +1,78 @@
+{%- doc -%}
+  Works out how a ready-made layout should be described: its short name, bed group, mattress sizes and the right wording profile.
+  Prints: name|group key|group name|mattresses (label:cm, comma separated)|widest mattress|profile|packing|arrangement|rows in words|side in cm
+  - profile: near (about bed width), wide (reaches past the bed), tall (about 180cm), full (about 240cm) or wall (chosen by wall size)
+  - packing: "ok", or "check" when the panels don't divide into full boxes of 4, so spare panels are supplied
+  - side: how far the layout reaches past the widest mattress on each side when centred
+  @param {string} facts - Output of the vant-layout-facts snippet
+  @param {string} group - Output of the vant-bed-group snippet
+  @example
+  {% render 'vant-layout-profile', facts: facts, group: group %}
+{%- enddoc -%}
+{%- liquid
+  assign f = facts | split: '|'
+  assign g = group | split: '|'
+  assign name = f[2] | remove: ' layout' | remove_first: 'The '
+  assign key = g[1] | handleize
+  assign width = f[0] | times: 1
+  assign height = f[1] | times: 1
+
+  assign beds = ''
+  assign bed_max = 0
+  case key
+    when 'single'
+      assign beds = 'single:90'
+      assign bed_max = 90
+    when 'double-king'
+      assign beds = 'double:135,king:150'
+      assign bed_max = 150
+    when 'super-king'
+      assign beds = 'super king:180'
+      assign bed_max = 180
+  endcase
+
+  assign side = ''
+  assign extra = 0
+  if bed_max > 0 and width > 0
+    assign extra = width | minus: bed_max
+    assign side = extra | divided_by: 2.0
+    assign side_whole = side | floor
+    if side == side_whole
+      assign side = side_whole
+    endif
+  endif
+
+  assign profile = 'wall'
+  if height >= 205
+    assign profile = 'full'
+  elsif height >= 150
+    assign profile = 'tall'
+  elsif bed_max > 0 and extra <= 20
+    assign profile = 'near'
+  elsif bed_max > 0
+    assign profile = 'wide'
+  endif
+
+  assign rows = f[7] | times: 1
+  assign cols_76 = f[8] | times: 1
+  assign cols_91 = f[9] | times: 1
+  assign cols = cols_76 | plus: cols_91
+  assign left_76 = cols_76 | times: rows | modulo: 4
+  assign left_91 = cols_91 | times: rows | modulo: 4
+  assign packing = 'ok'
+  if rows == 0 or left_76 > 0 or left_91 > 0
+    assign packing = 'check'
+  endif
+
+  assign words = 'no,one,two,three,four,five,six,seven,eight,nine,ten' | split: ','
+  assign arrangement = ''
+  if rows > 0
+    if cols == 1
+      assign arrangement = 'in one column, ' | append: words[rows] | append: ' high'
+    else
+      assign arrangement = words[cols] | append: ' across and ' | append: words[rows] | append: ' high'
+    endif
+  endif
+
+  echo name | append: '|' | append: key | append: '|' | append: g[1] | append: '|' | append: beds | append: '|' | append: bed_max | append: '|' | append: profile | append: '|' | append: packing | append: '|' | append: arrangement | append: '|' | append: words[rows] | append: '|' | append: side
+-%}

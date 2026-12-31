@@ -1,0 +1,24 @@
+{%- doc -%}
+  Serif headings for the ready-made layouts page and the headboard product pages, to match the homepage.
+  Render it in the first section of the page. It covers the vant sections below it on that page only.
+  Prices, labels, measurements and buttons keep the sans font.
+
+  @example
+  {% render 'vant-editorial-type' %}
+{%- enddoc -%}
+{% render 'vant-home-base', preload: true %}
+<style>
+  #MainContent .vant-section :is(h1, h2),
+  #MainContent .vant-section .vant-hl {
+    font-family: 'Vant Home Serif', 'Times New Roman', Times, serif;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+  }
+  #MainContent .vant-section :is(h2, .vant-hl) :is(em, i) {
+    font-style: italic;
+    color: inherit;
+  }
+  #MainContent .vant-section .vant-eyebrow {
+    color: #2e2a2b;
+  }
+</style>

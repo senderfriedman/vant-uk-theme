@@ -2,6 +2,10 @@
   One shared pop-up video player. Any button with data-vant-video="YOUTUBE_ID" opens it.
   Rendered by sections that have a film button; safe to render more than once
   (only the first copy is used).
+
+  data-vant-video can also be an https:// address of a video file. For video files only, the button may add:
+  - data-vant-video-guide: where the link goes if the film cannot play (default /pages/fitting-guide)
+  - data-vant-video-captions: the ID of a <template> holding approved captions in WebVTT format
 {% enddoc %}
 <dialog class="vant-video-dialog" data-vant-video-dialog aria-label="Video">
   <div class="vant-video-dialog__inner">
@@ -10,14 +14,24 @@
     </button>
     <div class="vant-video-dialog__frame"></div>
   </div>
+  <template data-vant-video-fallback>
+    <div class="vant-video-dialog__fallback" role="alert">
+      <p>Sorry, the film isn’t playing at the moment. You can follow the written guide instead.</p>
+      <a class="vant-video-dialog__guide" href="/pages/fitting-guide">Read the fitting guide</a>
+    </div>
+  </template>
 </dialog>
 
 {% stylesheet %}
   .vant-video-dialog {
     border: 0;
     padding: 0;
-    width: min(1100px, 92vw);
+    /* The close button sits above the film, so nothing is clipped and short screens leave room for it */
+    width: min(1100px, 92vw, (100vh - 120px) * 16 / 9);
+    width: min(1100px, 92vw, (100dvh - 120px) * 16 / 9);
     max-width: none;
+    max-height: none;
+    overflow: visible;
     background: #000;
   }
 
@@ -40,6 +54,41 @@
     display: block;
   }
 
+  .vant-video-dialog__fallback {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    min-height: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 20px;
+    color: #fff;
+    font-size: 17px;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .vant-video-dialog__fallback p {
+    max-width: 30em;
+    margin: 0;
+    color: inherit;
+  }
+
+  .vant-video-dialog__guide {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .vant-video-dialog__guide:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
   .vant-video-dialog__close {
     position: absolute;
     top: -44px;
@@ -53,6 +102,16 @@
     border: 0;
     cursor: pointer;
   }
+
+  /* Browsers size captions from the film's height, which is too small to read on a phone */
+  .vant-video-dialog video::cue {
+    font-size: max(14px, 1em);
+  }
+
+  .vant-video-dialog__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+  }
 {% endstylesheet %}
 
 {% javascript %}
@@ -62,11 +121,75 @@
 
     const getDialog = () => document.querySelector('[data-vant-video-dialog]');
 
+    let captionsUrl = '';
+    let waiting = 0;
+
+    const clear = (dialog) => {
+      clearTimeout(waiting);
+      if (captionsUrl) URL.revokeObjectURL(captionsUrl);
+      captionsUrl = '';
+      dialog.querySelector('.vant-video-dialog__frame').innerHTML = '';
+    };
+
     const close = () => {
       const dialog = getDialog();
       if (!dialog) return;
-      dialog.querySelector('.vant-video-dialog__frame').innerHTML = '';
+      clear(dialog);
       if (dialog.open) dialog.close();
+    };
+
+    // Captions typed into the theme editor. Accepts WebVTT, or SRT pasted as it is.
+    // Off until chosen in the video controls, unless the shopper's device is set to show captions.
+    const addCaptions = (video, opener) => {
+      const source = document.getElementById(opener.getAttribute('data-vant-video-captions') || '');
+      let text = source && source.content ? source.content.textContent.trim() : '';
+      if (!text) return;
+      text = text.replace(/(\d\d:\d\d),(\d{3})/g, '$1.$2');
+      if (text.indexOf('WEBVTT') !== 0) text = 'WEBVTT\n\n' + text;
+      captionsUrl = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+      const track = document.createElement('track');
+      track.kind = 'captions';
+      track.srclang = 'en-GB';
+      track.label = 'English';
+      track.src = captionsUrl;
+      video.append(track);
+    };
+
+    const playFile = (dialog, frame, opener, address) => {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.style.cssText = 'width:100%;height:100%;background:#000';
+
+      const fail = () => {
+        const template = dialog.querySelector('[data-vant-video-fallback]');
+        if (!template || !frame.contains(video)) return;
+        clear(dialog);
+        const message = template.content.cloneNode(true);
+        const guide = opener.getAttribute('data-vant-video-guide');
+        if (guide) message.querySelector('a').setAttribute('href', guide);
+        frame.append(message);
+      };
+      video.addEventListener('error', fail);
+      // Captions join once the film has answered, so they can never hold it up
+      video.addEventListener('loadedmetadata', () => {
+        clearTimeout(waiting);
+        addCaptions(video, opener);
+      }, { once: true });
+      waiting = setTimeout(fail, 20000);
+      video.src = address;
+      frame.append(video);
+      return video;
+    };
+
+    // iPhones only allow sound when play() is called during the tap itself; the autoplay setting is ignored.
+    // If a browser still says no, the player stays open with its own play button instead of the error message.
+    const startFilm = (video) => {
+      const started = video.play();
+      if (started) started.catch((error) => {
+        if (error.name === 'NotAllowedError') clearTimeout(waiting);
+      });
     };
 
     document.addEventListener('click', (event) => {
@@ -77,12 +200,15 @@
         if (!id || !dialog) return;
         event.preventDefault();
         const frame = dialog.querySelector('.vant-video-dialog__frame');
-        frame.innerHTML =
+        clear(dialog);
+        let film = null;
+        if (id.indexOf('https://') === 0) film = playFile(dialog, frame, opener, id);
+        else frame.innerHTML =
           '<iframe src="https://www.youtube-nocookie.com/embed/' +
           encodeURIComponent(id) +
           '?autoplay=1&rel=0&modestbranding=1" title="Vänt video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-          if (id.indexOf('https://') === 0) frame.innerHTML = '<video src="' + id.replace(/"/g, '') + '" controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>';
         dialog.showModal();
+        if (film) startFilm(film);
         dialog.querySelector('[data-vant-video-close]').focus();
         return;
       }
@@ -92,7 +218,7 @@
 
     document.addEventListener('close', (event) => {
       if (event.target.matches && event.target.matches('[data-vant-video-dialog]')) {
-        event.target.querySelector('.vant-video-dialog__frame').innerHTML = '';
+        clear(event.target);
       }
     }, true);
   })();
