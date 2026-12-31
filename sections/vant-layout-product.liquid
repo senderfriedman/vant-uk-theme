@@ -129,10 +129,11 @@
   comment
     Which pack photo to show: 91cm packs for layouts made only of 91cm panels
   endcomment
-  assign pack = s.companion_products[0]
-  if f[8] == '0' and s.companion_products[1] != blank
-    assign pack = s.companion_products[1]
-  endif
+  for item in s.companion_products
+    if forloop.first or f[8] == '0'
+      assign pack = item
+    endif
+  endfor
   assign pack_caption = s.companion_caption
   if p[6] != 'ok'
     assign pack_caption = s.companion_caption_check
@@ -1073,7 +1074,7 @@
     display: none;
   }
 
-  .vant-lp-dialog--zoom {
+  .vant-lp-dialog.vant-lp-dialog--zoom {
     width: 100vw;
     height: 100dvh;
     max-height: none;
@@ -1104,6 +1105,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    max-width: none;
     min-height: 0;
     object-fit: contain;
     cursor: zoom-in;
