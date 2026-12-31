@@ -86,7 +86,7 @@
           "disabled": true,
           "settings": {
             "title": "Returns & warranty",
-            "text": "<p>14 days to change your mind. 1-year warranty. See <a href=\"/pages/delivery-returns#returns\">Delivery & returns</a> for how.</p>"
+            "text": "<p>30 days to change your mind, with free returns from mainland Great Britain. 1-year warranty. See <a href=\"/pages/delivery-returns#returns\">Delivery & returns</a> for how.</p>"
           }
         },
         "d8": {
@@ -133,9 +133,9 @@
         "show_quantity": false,
         "unit_label": "box",
         "add_label": "Add to basket",
-        "facts": "Size | 62cm wide × 46cm deep × 56cm high · 25kg\nAssembly | Arrives fully assembled\nDelivery | Free GB delivery, exc. Northern Ireland · dispatched next working day, delivered in 3–5 working days\nReturns | 14-day returns · 1-year warranty · <a href=\"/pages/delivery-returns#returns\">How returns work</a>",
+        "facts": "Size | 62cm wide × 46cm deep × 56cm high · 25kg\nAssembly | Arrives fully assembled\nDelivery | Free GB delivery, exc. Northern Ireland · dispatched next working day, delivered in 3–5 working days\nReturns | 30-day free returns · 1-year warranty · <a href=\"/pages/delivery-returns#returns\">How returns work</a>",
         "tick_1": "Free GB delivery · dispatched next working day, delivered in 3–5 working days",
-        "tick_2": "14-day returns · 1-year warranty",
+        "tick_2": "30-day free returns · 1-year warranty",
         "help_link_label": "",
         "help_heading": "How many boxes do I need?",
         "help_text": "<p>Each box has 4 panels, and you can arrange them any way you like. As a guide, many customers use 2 boxes for a Double or King headboard, and 3–4 boxes for a taller or wider wall.</p><p>Each bracket holds 2 panels high. For a single row or 3 panels high, trim the bracket to size with a hacksaw.</p>",

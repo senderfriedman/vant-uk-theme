@@ -66,7 +66,7 @@
         "add_label": "Add to basket",
         "max_boxes": 50,
         "swatch_note": "£3.50 postage",
-        "trust": "Free GB delivery, usually 3–5 working days. 14-day returns.",
+        "trust": "Free GB delivery, usually 3–5 working days. 30-day free returns.",
         "trust_link_label": "Details",
         "trust_link": "/pages/delivery-returns",
         "pack_caption": "Four [width]cm panels",
@@ -169,7 +169,7 @@
           "type": "detail",
           "settings": {
             "title": "Delivery and returns",
-            "text": "<p>Free delivery to England, Scotland and Wales. We don’t currently deliver to Northern Ireland. Dispatched the next working day and delivered in 3–5 working days.</p><p>You can request a return within 14 days of delivery. Return postage applies. 1-year warranty. <a href=\"/pages/delivery-returns\">Delivery and returns policy</a></p>",
+            "text": "<p>Free delivery to England, Scotland and Wales. We don’t currently deliver to Northern Ireland. Dispatched the next working day and delivered in 3–5 working days.</p><p>Changed your mind? Tell us within 30 days of delivery and we’ll arrange free collection from mainland Great Britain. 1-year warranty. <a href=\"/pages/delivery-returns\">Delivery and returns policy</a></p>",
             "text_91": "",
             "open": false
           }
@@ -187,7 +187,7 @@
         "d6"
       ],
       "settings": {
-        "perks": "Free GB delivery\nFixings included\n14-day returns\n1-year warranty",
+        "perks": "Free GB delivery\nFixings included\n30-day free returns\n1-year warranty",
         "feature_image": "shopify://shop_images/vant-style-taupe-velvet.webp",
         "feature_alt": "A headboard extending beyond both bedside tables",
         "feature_eyebrow": "Ready-made layouts",

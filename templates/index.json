@@ -275,7 +275,7 @@
           "type": "point",
           "settings": {
             "icon": "returns",
-            "text": "14-day returns",
+            "text": "30-day free returns",
             "link": "/pages/delivery-returns"
           }
         },
@@ -453,7 +453,7 @@
           "type": "question",
           "settings": {
             "question": "What if I change my mind?",
-            "answer": "<p>Request a return within 14 days of delivery. Return postage applies. <a href=\"/pages/delivery-returns\">Returns policy</a></p>"
+            "answer": "<p>Tell us within 30 days of delivery and we’ll arrange free collection from mainland Great Britain. <a href=\"/pages/delivery-returns\">Returns policy</a></p>"
           }
         },
         "fire": {

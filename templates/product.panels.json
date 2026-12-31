@@ -65,7 +65,7 @@
         "swatch_note": "£3.50 postage",
         "trust_delivery": "Free GB delivery",
         "trust_delivery_note": "Usually 3–5 working days",
-        "trust_returns": "14-day returns",
+        "trust_returns": "30-day free returns",
         "trust_warranty": "1-year warranty",
         "policy_link": "/pages/delivery-returns",
         "photo_note": "Bed and furniture sold separately",
@@ -175,7 +175,7 @@
           "type": "detail",
           "settings": {
             "title": "Returns & warranty",
-            "text": "<p>You can cancel within 14 days of the day after your order arrives. You pay for return postage: as a guide, one box of panels costs up to £20 to send. If panels have been fitted to a wall, we may reduce your refund for any loss in value. <a href=\"/pages/delivery-returns#returns\">How returns work</a></p><p>The 1-year warranty covers manufacturing defects in frames, brackets and aluminium parts. It doesn’t cover damage to the upholstery. <a href=\"/pages/delivery-returns#warranty\">Warranty details</a></p>"
+            "text": "<p>Changed your mind? Tell us within 30 days of delivery and we’ll arrange free collection from mainland Great Britain. Please return items in their original condition with all parts, fittings and accessories. <a href=\"/pages/delivery-returns#returns\">How returns work</a></p><p>The 1-year warranty covers manufacturing defects in frames, brackets and aluminium parts. It doesn’t cover damage to the upholstery. <a href=\"/pages/delivery-returns#warranty\">Warranty details</a></p>"
           }
         }
       },
