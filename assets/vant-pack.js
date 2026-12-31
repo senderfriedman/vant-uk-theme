@@ -447,7 +447,7 @@
         writeChoices(url.searchParams);
         if (viewParam) url.searchParams.set('view', viewParam);
         else url.searchParams.delete('view');
-        if (chosen) url.searchParams.set('colour', variant.key);
+        url.searchParams.set('colour', variant.key);
         link.href = url.pathname + url.search;
 
         const width = (data.widths || []).find((w) => String(w.id) === link.dataset.vantWidth);

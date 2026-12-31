@@ -204,7 +204,7 @@
         <ol>
           <li><a href="{{ routes.root_url }}">Home</a></li>
           {%- if s.crumb_label != blank -%}<li><a href="{{ s.crumb_link | default: '/collections/panels' }}">{{ s.crumb_label | escape }}</a></li>{%- endif -%}
-          {%- if s.crumb_current != blank -%}<li aria-current="page">{{ s.crumb_current | escape }}</li>{%- endif -%}
+          <li aria-current="page">Packs of four</li>
         </ol>
       </nav>
     {%- endif -%}
@@ -241,7 +241,7 @@
         <div class="vant-pk__thumbs" role="group" aria-label="Pictures">
           <button type="button" class="vant-pk__thumb" data-vant-thumb="pack" data-caption="{{ pack_caption | escape }}" aria-pressed="true">
             <span class="vant-pk__thumb-pic vant-pk__thumb-pic--whole" data-vant-thumb-pic>{%- if main_img != blank -%}{{ main_img | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}</span>
-            {{ s.thumb_pack | escape }}
+            Pack of four
           </button>
           {%- if s.room_image != blank -%}
             <button
@@ -255,22 +255,22 @@
               aria-pressed="false"
             >
               <span class="vant-pk__thumb-pic">{{ s.room_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}</span>
-              {{ s.thumb_room | escape }}
+              In a bedroom
             </button>
           {%- endif -%}
           <button type="button" class="vant-pk__thumb" data-vant-thumb="fabric" aria-pressed="false"{% if current_closeup == '' %} hidden{% endif %}>
             <span class="vant-pk__thumb-pic" data-vant-thumb-pic>{%- if current_closeup != '' -%}<img src="{{ current_texture }}" alt="" width="400" height="300" loading="lazy">{%- endif -%}</span>
-            {{ s.thumb_fabric | escape }}
+            Fabric
           </button>
           {%- if s.gallery_video != blank -%}
-            <button type="button" class="vant-pk__thumb" data-vant-thumb="video" data-caption="{{ s.gallery_video_caption | escape }}" aria-pressed="false" aria-label="{{ s.thumb_video | escape }}: play the animation">
+            <button type="button" class="vant-pk__thumb" data-vant-thumb="video" data-caption="{{ s.gallery_video_caption | escape }}" aria-pressed="false" aria-label="Fitting: play the animation">
               <span class="vant-pk__thumb-pic">
                 {%- if s.gallery_video.preview_image != blank -%}
                   {{ s.gallery_video.preview_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '' }}
                 {%- endif -%}
                 <span class="vant-pk__play" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M5 3v10l8-5z"/></svg></span>
               </span>
-              {{ s.thumb_video | escape }}
+              Fitting
             </button>
             <template data-vant-video-template>{{ s.gallery_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: true, image_size: '1200x' }}</template>
           {%- endif -%}
@@ -299,8 +299,8 @@
         {%- endif -%}
 
         <div class="vant-pk__price-row">
-          <p class="vant-pk__price"><span class="vant-pk__amount" data-vant-price>{{ current_price }}</span> <span class="vant-pk__soft">{{ s.price_note | escape }}</span></p>
-          {%- if s.quick_label != blank -%}<a class="vant-pk__quick" href="#plan-{{ uid }}" data-vant-plan-open>{{ s.quick_label | escape }} <span aria-hidden="true">↓</span></a>{%- endif -%}
+          <p class="vant-pk__price"><span class="vant-pk__amount" data-vant-price>{{ current_price }}</span> <span class="vant-pk__soft">per box of four</span></p>
+          <a class="vant-pk__quick" href="#plan-{{ uid }}" data-vant-plan-open>Plan a layout <span aria-hidden="true">↓</span></a>
         </div>
         {% render 'vant-bf-tag', style: 'page' %}
 
@@ -312,7 +312,7 @@
           {%- comment -%} Width: links to the two pack products. vant-pack.js carries the finish, plan and quantity across. {%- endcomment -%}
           {%- if s.size_products.count > 1 -%}
             {%- assign notes = s.size_notes | newline_to_br | split: '<br />' -%}
-            <p class="vant-pk__label" id="width-{{ uid }}">{{ s.width_label | escape }}</p>
+            <p class="vant-pk__label" id="width-{{ uid }}">Panel width</p>
             <div class="vant-pk__widths" role="group" aria-labelledby="width-{{ uid }}">
               {%- for sp in s.size_products -%}
                 {%- liquid
@@ -360,7 +360,7 @@
 
           <div class="vant-pk__sample">
             <button type="button" class="vant-pk__link" data-vant-swatch-add hidden>Add a <span data-vant-swatch-name>{{ current_fabric_name }} {{ current_colour }}</span> swatch</button>
-            <a class="vant-pk__link" href="{{ swatch_url }}{% if current_swatch != blank %}?colour={{ current_swatch }}{% endif %}" data-vant-swatch-link>{{ s.swatch_link_label | escape }}</a>
+            <a class="vant-pk__link" href="{{ swatch_url }}{% if current_swatch != blank %}?colour={{ current_swatch }}{% endif %}" data-vant-swatch-link>Choose a free swatch</a>
             <span role="status"><span class="vant-pk__sample-done" data-vant-swatch-added hidden>Swatch added. <a href="{{ routes.cart_url }}">View basket</a></span></span>
             {%- if s.swatch_note != blank -%}<span class="vant-pk__soft">{{ s.swatch_note | escape }}</span>{%- endif -%}
           </div>
@@ -381,7 +381,7 @@
                 <option value="{{ v.id }}"{% if v.available and v.id == current.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} (sold out){% endunless %}</option>
               {%- endfor -%}
             </select>
-            <label class="vant-pk__label" for="plain-qty-{{ uid }}">{{ s.quantity_label | escape }}</label>
+            <label class="vant-pk__label" for="plain-qty-{{ uid }}">Boxes of four</label>
             <input class="vant-pk__select" id="plain-qty-{{ uid }}" type="number" name="quantity" value="1" min="1" max="{{ s.max_boxes }}">
             <button type="submit" class="button vant-pk__add"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ s.add_label | escape }}{% else %}Sold out{% endif %}</button>
           </form>
@@ -391,7 +391,7 @@
           <input type="hidden" name="id" value="{{ current.id }}" data-vant-id>
           <div class="vant-pk__buy">
             <div>
-              <label class="vant-pk__label" for="qty-{{ uid }}">{{ s.quantity_label | escape }}</label>
+              <label class="vant-pk__label" for="qty-{{ uid }}">Boxes of four</label>
               <div class="vant-pk__qty">
                 <button type="button" data-vant-qty="-1" aria-label="One box less">−</button>
                 <input type="number" id="qty-{{ uid }}" name="quantity" value="1" min="1" max="{{ s.max_boxes }}" inputmode="numeric" autocomplete="off" aria-describedby="stock-{{ uid }}" data-vant-qty-input>
@@ -405,7 +405,7 @@
           <button type="submit" class="button vant-pk__add" data-vant-add{% if current_stock < 1 %} disabled{% endif %}><span data-vant-add-label>{% if current_stock < 1 %}Sold out{% else %}{{ s.add_label | escape }}{% endif %}</span></button>
           <p class="vant-pk__error" role="alert" data-vant-error hidden></p>
         </form>
-        <a class="vant-pk__plan-open" href="#plan-{{ uid }}" data-vant-plan-open><span>{{ s.plan_label | escape }}</span><span aria-hidden="true">↓</span></a>
+        <a class="vant-pk__plan-open" href="#plan-{{ uid }}" data-vant-plan-open><span>Plan my headboard</span><span aria-hidden="true">↓</span></a>
         {%- if s.trust != blank -%}<p class="vant-pk__trust">{{ s.trust | escape }}{% if s.trust_link_label != blank %} <a href="{{ s.trust_link | default: '/pages/delivery-returns' }}">{{ s.trust_link_label | escape }}</a>{% endif %}</p>{%- endif -%}
         <p class="visually-hidden" role="status" data-vant-status></p>
       </div>
@@ -928,12 +928,8 @@
   }
 
   .vant-pk__link {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    column-gap: 0.28em;
-    min-height: 36px;
-    padding: 0;
+    display: inline-block;
+    padding: 6px 0;
     border: 0;
     background: none;
     font: inherit;
@@ -1039,7 +1035,6 @@
   }
 
   .vant-pk__applied .vant-pk__link {
-    min-height: 28px;
     margin-inline-start: 6px;
   }
 
@@ -1206,9 +1201,12 @@
   }
 
   @media (pointer: coarse) {
-    .vant-pk__fabric,
-    .vant-pk__link {
+    .vant-pk__fabric {
       min-height: 44px;
+    }
+
+    .vant-pk__link {
+      padding-block: 10px;
     }
   }
 
@@ -1378,12 +1376,9 @@
     { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true },
     { "type": "text", "id": "crumb_label", "label": "Middle link", "default": "Headboard walls" },
     { "type": "url", "id": "crumb_link", "label": "Middle link goes to" },
-    { "type": "text", "id": "crumb_current", "label": "Current page name", "default": "Packs of four" },
     { "type": "header", "content": "Heading" },
     { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Build your own headboard" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Upholstered headboard panels" },
-    { "type": "text", "id": "price_note", "label": "After the price", "default": "per box of four" },
-    { "type": "text", "id": "quick_label", "label": "Link beside the price", "default": "Plan a layout" },
     { "type": "text", "id": "lead", "label": "Introduction", "default": "Each panel is about [width]cm wide and [height]cm high. Brackets and fixings are included.", "info": "[width] and [height] come from Measurements below." },
     { "type": "header", "content": "Measurements" },
     { "type": "paragraph", "content": "Approximate sizes in cm, used for every size shown in the planner. Update them here once the panels have been measured." },
@@ -1399,29 +1394,21 @@
     { "type": "number", "id": "brackets_pair_91", "label": "91cm: brackets for two rows of one panel", "default": 3 },
     { "type": "header", "content": "Panel width" },
     { "type": "product_list", "id": "size_products", "label": "The two pack products", "limit": 2 },
-    { "type": "text", "id": "width_label", "label": "Label", "default": "Panel width" },
     { "type": "textarea", "id": "size_notes", "label": "Notes, one per line", "default": "Double & King\nSingle & Super King" },
     { "type": "header", "content": "Buying" },
-    { "type": "text", "id": "quantity_label", "label": "Quantity label", "default": "Boxes of four" },
     { "type": "text", "id": "add_label", "label": "Basket button", "default": "Add to basket" },
-    { "type": "text", "id": "plan_label", "label": "Planner button", "default": "Plan my headboard" },
     { "type": "range", "id": "max_boxes", "label": "Most boxes at once", "min": 10, "max": 100, "step": 5, "default": 50 },
-    { "type": "text", "id": "swatch_link_label", "label": "Swatch link", "default": "Choose a free swatch", "info": "Shown when this finish has no swatch in stock." },
     { "type": "text", "id": "swatch_note", "label": "Swatch note", "default": "Free swatches · £3.50 postage" },
     { "type": "text", "id": "trust", "label": "Line under the buttons", "default": "Free GB delivery, usually 3–5 working days. 14-day returns." },
     { "type": "text", "id": "trust_link_label", "label": "Link after that line", "default": "Details" },
     { "type": "url", "id": "trust_link", "label": "Link goes to" },
     { "type": "header", "content": "Gallery" },
     { "type": "text", "id": "pack_caption", "label": "Pack photo caption", "default": "Four [width]cm panels" },
-    { "type": "text", "id": "thumb_pack", "label": "Pack photo label", "default": "Pack of four" },
     { "type": "image_picker", "id": "room_image", "label": "Bedroom photo" },
     { "type": "text", "id": "room_image_alt", "label": "Describe the bedroom photo" },
     { "type": "text", "id": "room_caption", "label": "Bedroom photo caption" },
-    { "type": "text", "id": "thumb_room", "label": "Bedroom photo label", "default": "In a bedroom" },
-    { "type": "text", "id": "thumb_fabric", "label": "Fabric label", "default": "Fabric" },
     { "type": "video", "id": "gallery_video", "label": "Fitting animation" },
     { "type": "text", "id": "gallery_video_caption", "label": "Animation caption" },
-    { "type": "text", "id": "thumb_video", "label": "Animation label", "default": "Fitting" },
     { "type": "header", "content": "Planner" },
     { "type": "text", "id": "plan_heading", "label": "Heading", "default": "Plan your headboard" },
     { "type": "text", "id": "plan_text", "label": "Text", "default": "Choose a size to see how many boxes you need." },
