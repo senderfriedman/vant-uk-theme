@@ -57,7 +57,7 @@
               -%}
               <source
                 media="(max-width: 749px)"
-                srcset="{{ image | image_url: width: 500, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 500w, {{ image | image_url: width: 750, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 750w, {{ image | image_url: width: 920, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 920w"
+                srcset="{{ image | image_url: width: 640, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 640w, {{ image | image_url: width: 820, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 820w, {{ image | image_url: width: 920, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 920w"
                 sizes="104vw"
               >
             {%- endif -%}
@@ -146,7 +146,7 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, #1b110bdb, #1b110bab 30%, #1b110b59 46%, transparent 68%),
+      linear-gradient(90deg, #1b110bdb, #1b110bba 30%, #1b110b80 44%, transparent 68%),
       linear-gradient(0deg, #20140b80, transparent 22%);
   }
 
@@ -241,6 +241,12 @@
       min-height: 560px;
     }
 
+    .vant-hh__media::after {
+      background:
+        linear-gradient(90deg, #1b110be0, #1b110bcc 45%, #1b110b8c 62%, transparent 88%),
+        linear-gradient(0deg, #20140b80, transparent 22%);
+    }
+
     .vant-hm .vant-hm-h.vant-hh__h {
       font-size: 68px;
     }
@@ -262,7 +268,7 @@
     }
 
     .vant-hh__media::after {
-      background: linear-gradient(0deg, #180f09f0, #180f09b8 42%, #180f0973 62%, transparent 82%);
+      background: linear-gradient(0deg, #180f09f0, #180f09bf 42%, #180f099e 64%, transparent 88%);
     }
 
     .vant-hm .vant-hh__eyebrow {
