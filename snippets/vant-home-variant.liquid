@@ -1,0 +1,22 @@
+{%- doc -%}
+  Finds the variant that matches a finish written in plain words, so a photo, price and link can use the same one.
+  Prints "variant id|available", for example "35072988053668|true". Prints nothing when there is no match.
+
+  @param {object} product - Product to look in
+  @param {string} finish - Finish in plain words, e.g. "Weave Moondust Grey" or "Black Chrome"
+
+  @example
+  {% render 'vant-home-variant', product: block.settings.product, finish: 'Weave Moondust Grey' %}
+{%- enddoc -%}
+{%- liquid
+  assign wanted = finish | strip | handleize
+  if product != blank and wanted != ''
+    for v in product.variants
+      assign key = v.title | handleize
+      if key contains wanted
+        echo v.id | append: '|' | append: v.available
+        break
+      endif
+    endfor
+  endif
+-%}

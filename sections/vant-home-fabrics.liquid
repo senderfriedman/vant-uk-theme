@@ -1,0 +1,222 @@
+{% comment %}
+  Section contract.
+  A few fabrics to look at, with overlapping samples and a link that opens the swatch page with that colour ready to order.
+  @example
+  <!-- templates/index.json: choose swatch products in the section settings; the first is shown on top -->
+{% endcomment %}
+{% render 'vant-home-base' %}
+{%- liquid
+  assign s = section.settings
+  assign shown = 0
+-%}
+<vant-home-fabric class="vant-hm vant-hb" id="fabric">
+  {%- capture chips -%}
+    {%- for p in s.swatches -%}
+      {%- if p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+      {%- capture url -%}{{ s.collection.url | default: '/collections/order-swatches' }}?colour={{ p.handle }}{%- endcapture -%}
+      {%- if shown == 0 -%}{%- assign first_url = url -%}{%- assign first_name = p.title -%}{%- endif -%}
+      <button type="button" data-chip data-name="{{ p.title | escape }}" data-url="{{ url | escape }}" aria-label="{{ p.title | escape }}" aria-pressed="{% if shown == 0 %}true{% else %}false{% endif %}">
+        {{- p.featured_image | image_url: width: 240, height: 240, crop: 'center' | image_tag: widths: '80, 160, 240', sizes: '64px', loading: 'lazy', alt: '' -}}
+      </button>
+      {%- assign shown = shown | plus: 1 -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  <div class="vant-hb__copy">
+    {%- if s.heading != blank -%}<h2 class="vant-hm-h">{{ s.heading }}</h2>{%- endif -%}
+    {%- if s.text != blank -%}<div class="vant-hb__text">{{ s.text }}</div>{%- endif -%}
+    <div class="vant-hb__chips" role="group" aria-label="{{ s.chips_label | escape }}" data-chips hidden>{{ chips }}</div>
+    {%- if first_url != blank -%}
+      {%- assign parts = s.link_label | escape | split: '[fabric]' -%}
+      <a class="vant-hm-link" href="{{ first_url | escape }}" data-link>{{ parts[0] }}<span data-label>{{ first_name | escape }}</span>{{ parts[1] }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+    {%- endif -%}
+  </div>
+  <div class="vant-hb__samples" aria-hidden="true">
+    {%- assign shown = 0 -%}
+    {%- for p in s.swatches -%}
+      {%- if p.featured_image == blank -%}{%- continue -%}{%- endif -%}
+      {%- liquid
+        assign place = 'away'
+        if shown == 0
+          assign place = 'front'
+        elsif shown == 1
+          assign place = 'middle'
+        elsif shown == 3
+          assign place = 'back'
+        endif
+        assign shown = shown | plus: 1
+      -%}
+      <div class="vant-hb__sample" data-sample data-place="{{ place }}">
+        {{- p.featured_image | image_url: width: 1100 | image_tag: widths: '300, 450, 700, 1100', sizes: '(max-width: 749px) 45vw, 28vw', loading: 'lazy', alt: '' -}}
+      </div>
+    {%- endfor -%}
+  </div>
+</vant-home-fabric>
+<script type="module" src="{{ 'vant-home.js' | asset_url }}"></script>
+
+{% stylesheet %}
+  .vant-hm.vant-hb {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    padding-block: 0;
+    padding-inline-end: 0;
+    overflow: hidden;
+    background: var(--hm-sand);
+    scroll-margin-block-start: 80px;
+  }
+
+  .vant-hb__copy {
+    padding-block: 5.5vw;
+    padding-inline-end: 4vw;
+  }
+
+  .vant-hm .vant-hb__copy .vant-hm-h {
+    font-size: clamp(38px, 3.7vw, 64px);
+  }
+
+  .vant-hm .vant-hb__text p {
+    max-width: 455px;
+    margin-block: 15px;
+  }
+
+  .vant-hb__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block-end: 18px;
+  }
+
+  .vant-hb__chips[hidden] {
+    display: none;
+  }
+
+  .vant-hm .vant-hb__chips button {
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+
+  .vant-hm .vant-hb__chips button[aria-pressed='true'] {
+    border-color: var(--hm-ink);
+  }
+
+  .vant-hm .vant-hb__chips img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .vant-hb__samples {
+    position: relative;
+    aspect-ratio: 1.45;
+    max-width: 860px;
+  }
+
+  .vant-hb__sample {
+    position: absolute;
+    overflow: hidden;
+    width: 46%;
+    height: 73%;
+    box-shadow: 2px 6px 15px #261b123d;
+  }
+
+  /* Zoomed slightly so the zig-zag edge of the swatch photo stays out of sight */
+  .vant-hm .vant-hb__sample img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+  }
+
+  .vant-hb__sample[data-place='away'] {
+    display: none;
+  }
+
+  .vant-hb__sample[data-place='back'] {
+    inset-block-start: 11%;
+    inset-inline-start: 5%;
+    transform: rotate(-14deg);
+  }
+
+  .vant-hb__sample[data-place='middle'] {
+    z-index: 1;
+    inset-block-start: 14%;
+    inset-inline-start: 23%;
+    transform: rotate(-2deg);
+  }
+
+  .vant-hb__sample[data-place='front'] {
+    z-index: 2;
+    inset-block-start: 18%;
+    inset-inline-start: 39%;
+    transform: rotate(12deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .vant-hb__sample {
+      transition: transform 0.35s ease;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-hm.vant-hb {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      padding-inline-end: var(--hm-pad);
+    }
+
+    .vant-hb__copy {
+      padding-block: 26px 32px;
+      padding-inline-end: 0;
+    }
+
+    .vant-hm .vant-hb__copy .vant-hm-h {
+      font-size: clamp(32px, 9.4vw, 48px);
+    }
+
+    .vant-hb__chips {
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .vant-hm .vant-hb__chips button {
+      flex: 0 1 68px;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 1;
+    }
+
+    .vant-hb__samples {
+      aspect-ratio: 2;
+      width: 80%;
+      margin: 18px auto 0;
+    }
+
+    .vant-hb__sample {
+      height: 80%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: fabrics",
+  "tag": "section",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Which fabric feels right?" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "product_list", "id": "swatches", "label": "Fabrics to show", "info": "Choose swatch products. Drag to reorder: the first one is shown on top.", "limit": 6 },
+    { "type": "text", "id": "link_label", "label": "Link label", "info": "[fabric] is replaced with the chosen fabric.", "default": "Order a [fabric] swatch" },
+    { "type": "collection", "id": "collection", "label": "Swatch page" },
+    { "type": "text", "id": "chips_label", "label": "Name of the choices for screen readers", "default": "Look at a fabric" }
+  ],
+  "presets": [{ "name": "Home: fabrics" }]
+}
+{% endschema %}

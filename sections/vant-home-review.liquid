@@ -1,0 +1,154 @@
+{% comment %}
+  Section contract.
+  One real customer review with a link to it, and a quiet line of media mentions.
+  @example
+  <!-- templates/index.json: review settings plus "Media mention" blocks -->
+{% endcomment %}
+{% render 'vant-home-base' %}
+{%- assign s = section.settings -%}
+<div class="vant-hm vant-hq">
+  {%- if s.quote != blank -%}
+    <figure>
+      {%- if s.rating > 0 -%}
+        <p class="vant-hq__stars" role="img" aria-label="{{ s.rating }} out of 5 stars">{% for i in (1..s.rating) %}★{% endfor %}</p>
+      {%- endif -%}
+      <blockquote class="vant-hm-h">“{{ s.quote | escape }}”</blockquote>
+      {%- if s.credit != blank -%}
+        <figcaption>
+          {%- if s.link != blank -%}
+            <a class="vant-hm-link" href="{{ s.link | escape }}">{{ s.credit | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+          {%- else -%}
+            {{ s.credit | escape }}
+          {%- endif -%}
+        </figcaption>
+      {%- endif -%}
+    </figure>
+  {%- endif -%}
+  {%- if section.blocks.size > 0 -%}
+    <div class="vant-hq__press">
+      <span id="vant-hq-{{ section.id }}">{{ s.press_label | escape }}</span>
+      <ul role="list" aria-labelledby="vant-hq-{{ section.id }}">
+        {%- for block in section.blocks -%}
+          <li {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank -%}
+              {%- assign logo_w = block.settings.image.aspect_ratio | times: 20 | round -%}
+              {{- block.settings.image | image_url: width: 240 | image_tag: width: logo_w, height: 20, loading: 'lazy', alt: block.settings.name -}}
+            {%- else -%}
+              {{ block.settings.name | escape }}
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .vant-hm.vant-hq {
+    padding-block: 5vw;
+    text-align: center;
+  }
+
+  .vant-hm .vant-hq__stars {
+    color: var(--hm-red);
+    font-size: 19px;
+    letter-spacing: 5px;
+    text-indent: 5px;
+  }
+
+  .vant-hm .vant-hq blockquote {
+    max-width: 26em;
+    margin: 20px auto 16px;
+    padding: 0;
+    border: 0;
+    font-size: clamp(29px, 3vw, 54px);
+    font-style: italic;
+  }
+
+  .vant-hq figcaption {
+    font-size: 15px;
+  }
+
+  .vant-hq__press {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 26px;
+    margin-block-start: 34px;
+    color: #6a6058;
+    font-size: 14px;
+  }
+
+  .vant-hq__press ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vant-hq__press li {
+    letter-spacing: 0.04em;
+  }
+
+  .vant-hm .vant-hq__press img {
+    width: auto;
+    height: 20px;
+    filter: grayscale(1);
+    opacity: 0.65;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-hm.vant-hq {
+      padding-block: 40px;
+    }
+
+    .vant-hq__press {
+      margin-block-start: 22px;
+      gap: 12px 20px;
+    }
+
+    .vant-hq__press > span {
+      flex-basis: 100%;
+    }
+
+    .vant-hq__press ul {
+      gap: 10px 22px;
+    }
+
+    .vant-hm .vant-hq__press img {
+      height: 18px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: customer review",
+  "tag": "section",
+  "settings": [
+    { "type": "paragraph", "content": "Only use words from a real review, and the rating that customer gave." },
+    { "type": "text", "id": "quote", "label": "Quote" },
+    { "type": "range", "id": "rating", "label": "Stars given", "min": 0, "max": 5, "step": 1, "default": 5 },
+    { "type": "text", "id": "credit", "label": "Who said it" },
+    { "type": "text", "id": "link", "label": "Link to the review" },
+    { "type": "text", "id": "press_label", "label": "Words before the media mentions", "default": "As seen on" }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "mention",
+      "name": "Media mention",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Name" },
+        { "type": "image_picker", "id": "image", "label": "Logo", "info": "Optional. The name is shown without one." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home: customer review" }]
+}
+{% endschema %}

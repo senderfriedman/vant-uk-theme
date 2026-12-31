@@ -1,0 +1,470 @@
+{% comment %}
+  Section contract.
+  Interactive comparison: the same bed with headboards of different widths. Every picture, size, price and link
+  comes from the product and finish chosen in each "Width" block.
+  @example
+  <!-- templates/index.json: three "Width" blocks; the default is set in the section settings -->
+{% endcomment %}
+{% render 'vant-home-base' %}
+{%- liquid
+  assign s = section.settings
+  assign mattress = s.mattress | default: 150
+  assign first = s.default_option | minus: 1
+  if first >= section.blocks.size
+    assign first = 0
+  endif
+-%}
+<vant-home-widths class="vant-hm vant-hw" id="widths">
+  <div class="vant-hw__intro">
+    {%- if s.heading != blank -%}<h2 class="vant-hm-h">{{ s.heading }}</h2>{%- endif -%}
+    {%- if s.text != blank -%}<p class="vant-hw__text">{{ s.text | escape }}</p>{%- endif -%}
+  </div>
+
+  <div class="vant-hw__scene">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign b = block.settings
+        assign p = b.product
+        capture facts
+          if p != blank
+            render 'vant-layout-facts', product: p
+          endif
+        endcapture
+        assign facts = facts | strip | split: '|'
+        assign cm = facts[0] | times: 1
+        capture pick
+          render 'vant-home-variant', product: p, finish: b.finish
+        endcapture
+        assign pick = pick | strip | split: '|'
+        assign image = b.image
+        if image == blank
+          for one in p.variants
+            assign id = one.id | append: ''
+            if id == pick[0]
+              assign image = one.featured_image
+              break
+            endif
+          endfor
+        endif
+        assign share = b.panel_share | default: 0
+        if share == 0
+          assign share = cm | times: 100.0 | divided_by: s.scene_cm
+        endif
+        assign mat_share = 0
+        if cm > 0
+          assign mat_share = share | times: mattress | divided_by: cm | round: 2
+        endif
+        assign over = cm | minus: mattress | divided_by: 2.0 | round
+        assign name = p.title | split: ' Layout' | first
+      -%}
+      <div class="vant-hw__view" data-scene data-index="{{ forloop.index0 }}" {% unless forloop.index0 == first %}hidden{% endunless %}>
+        {%- if image != blank -%}
+          {%- capture alt -%}{{ name }} headboard, {{ facts[0] }}cm wide and {{ facts[1] }}cm high, behind a {{ mattress }}cm king bed with bedside tables{%- endcapture -%}
+          {{- image | image_url: width: 1500 | image_tag: widths: '500, 750, 1000, 1500', sizes: '(max-width: 749px) 90vw, 47vw', loading: 'lazy', alt: alt -}}
+        {%- endif -%}
+        {%- if cm > 0 -%}
+          <div class="vant-hw__marks" aria-hidden="true">
+            <div class="vant-hw__total" style="width: {{ share }}%"><span>{{ facts[0] }}cm</span></div>
+            <div class="vant-hw__mat" style="width: {{ mat_share }}%">
+              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--a">+{{ over }}cm</span>{%- endif -%}
+              <span class="vant-hw__mat-label">{{ s.mattress_label | escape }}</span>
+              {%- if over >= 5 -%}<span class="vant-hw__over vant-hw__over--b">+{{ over }}cm</span>{%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+    {%- if s.caption != blank -%}<p class="vant-hw__caption">{{ s.caption | escape }}</p>{%- endif -%}
+  </div>
+
+  <div class="vant-hw__pick">
+    <div class="vant-hw__tabs" role="group" aria-label="{{ s.heading | strip_html | escape }}" data-tabs hidden>
+      {%- for block in section.blocks -%}
+        <button type="button" data-tab data-index="{{ forloop.index0 }}" aria-pressed="{% if forloop.index0 == first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</button>
+      {%- endfor -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign b = block.settings
+        assign p = b.product
+        if p == blank
+          continue
+        endif
+        capture facts
+          render 'vant-layout-facts', product: p
+        endcapture
+        assign facts = facts | strip | split: '|'
+        assign name = p.title | split: ' Layout' | first
+        assign over = facts[0] | minus: mattress | divided_by: 2.0 | round
+        if over >= 5
+          assign fit = s.fit_wider | replace: '[cm]', over
+        else
+          assign fit = s.fit_level
+        endif
+        capture pick
+          render 'vant-home-variant', product: p, finish: b.finish
+        endcapture
+        assign pick = pick | strip | split: '|'
+        assign v = nil
+        for one in p.variants
+          assign id = one.id | append: ''
+          if id == pick[0]
+            assign v = one
+            break
+          endif
+        endfor
+        assign url = p.url
+        assign note = ''
+        if v != blank and v.available
+          assign url = v.url
+          assign price = v.price | money_without_trailing_zeros
+        else
+          capture price
+            render 'vant-home-min', product: p
+          endcapture
+          assign price = price | strip
+          if p.available
+            assign note = s.finish_note
+          else
+            assign note = s.sold_note
+            assign price = p.price_min | money_without_trailing_zeros
+          endif
+        endif
+      -%}
+      <div
+        class="vant-hw__result"
+        data-result
+        data-index="{{ forloop.index0 }}"
+        data-summary="{{ name | escape }}, {{ facts[0] }} by {{ facts[1] }}cm, {{ price }}. {{ fit | escape }}."
+        {% unless forloop.index0 == first %}hidden{% endunless %}
+      >
+        <p class="vant-hw__row"><strong>{{ name | escape }}</strong><span>{{ price }}</span></p>
+        <p class="vant-hw__fit">{{ fit | escape }} · {{ facts[1] }}cm high</p>
+        {%- if note != blank -%}<p class="vant-hw__note">{{ note | escape }}</p>{%- endif -%}
+        {%- if p.available -%}
+          <a class="vant-hm-btn" href="{{ url }}">Shop {{ name | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+        {%- else -%}
+          <a class="vant-hm-link" href="{{ s.more_link | default: routes.all_products_collection_url }}">{{ s.more_label | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+    <p class="visually-hidden" role="status" data-status></p>
+    <noscript>
+      <p class="vant-hw__plain">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.product != blank and forloop.index0 != first -%}
+            <a class="vant-hm-link" href="{{ block.settings.product.url }}">{{ block.settings.label | escape }}: {{ block.settings.product.title | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </p>
+    </noscript>
+  </div>
+</vant-home-widths>
+<script type="module" src="{{ 'vant-home.js' | asset_url }}"></script>
+
+{% stylesheet %}
+  .vant-hm.vant-hw {
+    display: grid;
+    grid-template-columns: 1.3fr minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      'scene .'
+      'scene intro'
+      'scene pick'
+      'scene .';
+    column-gap: 6vw;
+    padding-block: 6vw;
+    scroll-margin-block-start: 80px;
+  }
+
+  .vant-hw__intro {
+    grid-area: intro;
+  }
+
+  .vant-hm .vant-hw__intro .vant-hm-h {
+    max-width: 9em;
+  }
+
+  .vant-hm .vant-hw__text {
+    max-width: 455px;
+    margin-block: 20px 24px;
+  }
+
+  .vant-hw__scene {
+    grid-area: scene;
+    position: relative;
+    overflow: hidden;
+    align-self: center;
+    aspect-ratio: 1.29;
+    isolation: isolate;
+    background:
+      linear-gradient(90deg, #00000011, transparent 80%),
+      linear-gradient(#e5ded3 74%, #fff 74% 76%, #c3b3a1 76%, #e1d9ce);
+  }
+
+  .vant-hw__scene::after {
+    content: '';
+    position: absolute;
+    inset: 70% 4% 0;
+    z-index: -1;
+    background: radial-gradient(ellipse, #3f2c1a70, transparent 68%);
+  }
+
+  .vant-hw__view[hidden],
+  .vant-hw__result[hidden],
+  .vant-hw__tabs[hidden] {
+    display: none;
+  }
+
+  .vant-hm .vant-hw__view img {
+    position: absolute;
+    inset-block-end: 8%;
+    inset-inline-start: 0;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(4px 4px 5px #543f272b);
+  }
+
+  /* Widths are drawn on the wall, at the same scale as the panels */
+  .vant-hw__marks {
+    position: absolute;
+    inset-block-start: 8.5%;
+    inset-inline: 0;
+    display: grid;
+    justify-items: center;
+    row-gap: 9px;
+    margin-inline-start: -0.5%;
+    color: var(--hm-ink);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .vant-hw__total {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-inline: 1px solid #554f48;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .vant-hw__total::before,
+  .vant-hw__total::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #554f48;
+  }
+
+  .vant-hw__mat {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 22px;
+    background: #fffdf9d9;
+    font-size: 13px;
+  }
+
+  .vant-hw__over {
+    position: absolute;
+    inset-block: 0;
+    display: grid;
+    align-items: center;
+    color: #a3241e;
+    font-weight: 500;
+  }
+
+  .vant-hw__over--a {
+    inset-inline-end: calc(100% + 6px);
+  }
+
+  .vant-hw__over--b {
+    inset-inline-start: calc(100% + 6px);
+  }
+
+  .vant-hm .vant-hw__caption {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: 18px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .vant-hw__pick {
+    grid-area: pick;
+    min-width: 0;
+  }
+
+  .vant-hw__tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .vant-hw__tabs button {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 2px;
+    border: 1px solid #8f857b;
+    border-radius: 0;
+    background: transparent;
+    color: var(--hm-ink);
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .vant-hw__tabs button[aria-pressed='true'] {
+    border-color: var(--hm-ink);
+    background: var(--hm-ink);
+    color: #fff;
+  }
+
+  .vant-hw__result {
+    margin-block-start: 22px;
+  }
+
+  .vant-hm .vant-hw__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 21px;
+  }
+
+  .vant-hw__row strong {
+    font-weight: 500;
+  }
+
+  .vant-hm .vant-hw__fit {
+    margin-block-start: 4px;
+    font-size: 15px;
+    color: var(--hm-soft);
+  }
+
+  .vant-hm .vant-hw__note {
+    margin-block-start: 8px;
+    font-size: 15px;
+  }
+
+  .vant-hw__result > a {
+    margin-block-start: 22px;
+  }
+
+  .vant-hw__plain {
+    display: grid;
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+    .vant-hm.vant-hw {
+      column-gap: 4vw;
+    }
+
+    .vant-hw__tabs button {
+      font-size: 14px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-hm.vant-hw {
+      display: flex;
+      flex-direction: column;
+      padding-block: 44px;
+    }
+
+    .vant-hm .vant-hw__intro .vant-hm-h {
+      max-width: none;
+    }
+
+    .vant-hm .vant-hw__text {
+      margin-block: 14px 18px;
+    }
+
+    .vant-hw__scene {
+      align-self: stretch;
+      margin-block-end: 14px;
+    }
+
+    .vant-hw__marks {
+      inset-block-start: 5.5%;
+      row-gap: 6px;
+    }
+
+    .vant-hw__total {
+      font-size: 14px;
+      gap: 6px;
+    }
+
+    .vant-hw__mat {
+      min-height: 19px;
+      font-size: 12px;
+    }
+
+    .vant-hw__over--a {
+      inset-inline-end: calc(100% + 3px);
+    }
+
+    .vant-hw__over--b {
+      inset-inline-start: calc(100% + 3px);
+    }
+
+    .vant-hm .vant-hw__caption {
+      inset-block-end: 5px;
+      inset-inline: 10px;
+      font-size: 12px;
+    }
+
+    .vant-hw__tabs button {
+      font-size: 15px;
+    }
+
+    .vant-hw__result {
+      margin-block-start: 16px;
+    }
+
+    .vant-hw__result > .vant-hm-btn {
+      display: flex;
+      margin-block-start: 16px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Home: compare widths",
+  "tag": "section",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "How wide would you go?" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "range", "id": "default_option", "label": "Width shown first", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "header", "content": "Words under the picture" },
+    { "type": "text", "id": "fit_level", "label": "When it matches the mattress", "default": "Almost level with the mattress" },
+    { "type": "text", "id": "fit_wider", "label": "When it is wider", "info": "[cm] is worked out for you.", "default": "About [cm]cm beyond each side of the mattress" },
+    { "type": "text", "id": "finish_note", "label": "When the finish shown is sold out", "default": "This finish is sold out at the moment. Other fabrics are available." },
+    { "type": "text", "id": "sold_note", "label": "When the whole layout is sold out", "default": "This layout is sold out at the moment." },
+    { "type": "text", "id": "more_label", "label": "Link when sold out", "default": "See all layouts" },
+    { "type": "url", "id": "more_link", "label": "Link address when sold out" },
+    { "type": "header", "content": "The picture" },
+    { "type": "text", "id": "mattress_label", "label": "Mattress label", "default": "150cm mattress" },
+    { "type": "text", "id": "caption", "label": "Small print on the picture" },
+    { "type": "number", "id": "mattress", "label": "Mattress width in the picture (cm)", "default": 150 },
+    { "type": "number", "id": "scene_cm", "label": "Width of the whole picture at the wall (cm)", "info": "441 suits Vänt’s standard bed pictures. Only change it if you use a different set.", "default": 441 }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "width",
+      "name": "Width",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Button label", "default": "Wider" },
+        { "type": "product", "id": "product", "label": "Layout" },
+        { "type": "text", "id": "finish", "label": "Finish in the picture", "info": "Use the same finish for every width. The picture, price and link all follow it.", "default": "Weave Moondust Grey" },
+        { "type": "header", "content": "Only for your own picture" },
+        { "type": "image_picker", "id": "image", "label": "Different picture", "info": "Must show the same bed, room and scale as the others." },
+        { "type": "number", "id": "panel_share", "label": "How much of the picture’s width the headboard fills (%)", "info": "Leave empty to work it out." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Home: compare widths", "blocks": [{ "type": "width" }] }]
+}
+{% endschema %}
