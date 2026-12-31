@@ -37,7 +37,7 @@
       {%- endif -%}
     </div>
     <div class="vant-hf__copy">
-      {%- if s.heading != blank -%}<h2 class="vant-hm-h vant-hm-h--plain">{{ s.heading | escape }}</h2>{%- endif -%}
+      {%- if s.heading != blank -%}<h2 class="vant-hm-h">{{ s.heading | escape }}</h2>{%- endif -%}
       {%- if s.text != blank -%}<p>{{ s.text | escape }}</p>{%- endif -%}
       {%- if s.link_label != blank and s.link != blank -%}
         <a class="vant-hm-link" href="{{ s.link }}">{{ s.link_label | escape }}<span class="vant-hm-go" aria-hidden="true">→</span></a>

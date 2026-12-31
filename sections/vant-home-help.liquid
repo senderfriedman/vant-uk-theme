@@ -8,7 +8,7 @@
 {%- assign s = section.settings -%}
 <div class="vant-hm vant-he">
   <div class="vant-he__help">
-    {%- if s.heading != blank -%}<h2 class="vant-hm-h vant-hm-h--plain">{{ s.heading | escape }}</h2>{%- endif -%}
+    {%- if s.heading != blank -%}<h2 class="vant-hm-h">{{ s.heading | escape }}</h2>{%- endif -%}
     {%- if s.text != blank -%}<p>{{ s.text | escape }}</p>{%- endif -%}
     {%- if s.phone != blank -%}
       {%- assign tel = s.phone | remove: ' ' -%}
