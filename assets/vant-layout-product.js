@@ -404,6 +404,10 @@
         dialog.scrollTop = 0;
         document.documentElement.setAttribute('scroll-lock', '');
       });
+      // Escape closes this dialog first, not a basket drawer left open behind it
+      dialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') event.stopPropagation();
+      });
       dialog.addEventListener('close', () => {
         document.documentElement.removeAttribute('scroll-lock');
         returnFocus();
