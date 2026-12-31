@@ -1,0 +1,30 @@
+{%- doc -%}
+  Puts a product's fabrics in the shop's display order: Velvet, Weave, Bouclé, Micro Suede, Vintage Faux Leather, Metallic, Zigrino.
+  Prints the original values joined by "§", so buttons and variant matching keep using the exact product data.
+  A fabric that isn't in the list goes last.
+
+  @param {array} values - Fabric option values from the product
+
+  @example
+  {% capture order %}{% render 'vant-fabric-order', values: product.options_with_values[0].values %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign wanted = 'velvet,weave,boucle,micro-suede,vintage-faux-leather,vintage-leather,leather,metallic,zigrino' | split: ','
+  assign done = '§'
+  for key in wanted
+    for value in values
+      assign value_key = value | handleize
+      if value_key == key
+        assign done = done | append: value | append: '§'
+      endif
+    endfor
+  endfor
+  for value in values
+    assign marked = '§' | append: value | append: '§'
+    unless done contains marked
+      assign done = done | append: value | append: '§'
+    endunless
+  endfor
+  assign out = done | remove_first: '§'
+  echo out
+-%}

@@ -26,13 +26,17 @@
   capture benefits
     render 'vant-layout-fill', text: s[text_key], facts: facts, profile: profile
   endcapture
+  assign has_photo = false
+  if s.image != blank or s.light_room
+    assign has_photo = true
+  endif
   assign lines = benefits | newline_to_br | split: '<br />'
 -%}
 <div
   class="section section--page-width vant-section"
   style="--vant-pt: {{ s.padding_top }}px; --vant-pb: {{ s.padding_bottom }}px;"
 >
-  <div class="vant-why{% if s.image == blank %} vant-why--text{% endif %}">
+  <div class="vant-why{% unless has_photo %} vant-why--text{% endunless %}">
     {%- if s.image != blank -%}
       <div class="vant-why__photo">
         {%- assign focus = 'object-position: ' | append: s.image.presentation.focal_point -%}
@@ -47,6 +51,20 @@
             alt: s.image_alt
         }}
       </div>
+    {%- elsif s.light_room -%}
+      {%- assign light = 'vant-light-room.webp' | asset_url -%}
+      <div class="vant-why__photo">
+        <img
+          src="{{ light }}&width=1000"
+          srcset="{{ light }}&width=500 500w, {{ light }}&width=750 750w, {{ light }}&width=1000 1000w, {{ light }}&width=1600 1600w"
+          sizes="(min-width: 1392px) 800px, (min-width: 750px) 60vw, calc(100vw - 32px)"
+          width="1600"
+          height="1200"
+          loading="lazy"
+          alt="{{ s.image_alt | escape }}"
+          style="object-position: 100% 62%;"
+        >
+      </div>
     {%- endif -%}
     <div class="vant-why__copy">
       {%- if s.eyebrow != blank -%}<p class="vant-why__eyebrow">{{ s.eyebrow | escape }}</p>{%- endif -%}
@@ -58,7 +76,7 @@
           <p>{{ parts[1] | strip | escape }}</p>
         {%- endif -%}
       {%- endfor -%}
-      {%- if s.image != blank and s.caption != blank -%}<p class="vant-why__caption">{{ s.caption | escape }}</p>{%- endif -%}
+      {%- if has_photo and s.caption != blank -%}<p class="vant-why__caption">{{ s.caption | escape }}</p>{%- endif -%}
     </div>
   </div>
 </div>
@@ -67,7 +85,7 @@
   .vant-why {
     display: grid;
     grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
-    background: #f5f3f1;
+    background: #f5f2ed;
   }
 
   .vant-why--text {
@@ -105,12 +123,12 @@
     font-weight: 500;
     letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: #b4262a;
+    color: #2e2a2b;
   }
 
   .vant-section .vant-why__heading {
-    font-size: clamp(28px, 2.7vw, 36px);
-    line-height: 1.12;
+    font-size: clamp(32px, 3.2vw, 46px);
+    line-height: 1.05;
   }
 
   .vant-section .vant-why__copy h3 {
@@ -148,6 +166,7 @@
   "tag": "section",
   "settings": [
     { "type": "image_picker", "id": "image", "label": "Bedroom photo" },
+    { "type": "checkbox", "id": "light_room", "label": "Use the light bedroom photo if none is chosen", "default": false },
     { "type": "text", "id": "image_alt", "label": "Photo description" },
     { "type": "text", "id": "caption", "label": "Photo caption", "default": "Room inspiration in Bouclé Ivory. The panel arrangement shown is not this layout.", "info": "Say what the photo shows, so nobody expects extra panels or furniture." },
     { "type": "text", "id": "eyebrow", "label": "Small label", "default": "Why Vänt?" },

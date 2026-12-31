@@ -34,7 +34,7 @@
         class="vant-hh__slide{% if b.mirror %} vant-hh__slide--mirror{% endif %}"
         data-slide
         data-index="{{ forloop.index0 }}"
-        style="--fx: {{ b.focus_x }}%; --fy: {{ b.focus_y }}%; --px: {% if b.mobile_image != blank %}{{ b.mobile_focus_x }}{% else %}50{% endif %}%;"
+        style="--fx: {{ b.focus_x }}%; --fy: {{ b.focus_y }}%; --px: {{ b.mobile_focus_x }}%;"
         {% unless forloop.first %}hidden{% endunless %}
         {{ block.shopify_attributes }}
       >
@@ -48,17 +48,17 @@
               >
             {%- else -%}
               {%- liquid
-                # Phones: ask Shopify for just the tall part of the wide photo that will be seen
-                assign cw = image.height | times: 0.8 | round
+                # Phones: ask Shopify for just the part of the wide photo that will be seen (a little wider than tall)
+                assign cw = image.height | times: 1.24 | round
                 if cw > image.width
                   assign cw = image.width
                 endif
                 assign cl = image.width | minus: cw | times: b.mobile_focus_x | divided_by: 100
               -%}
               <source
-                media="(max-width: 749px)"
-                srcset="{{ image | image_url: width: 640, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 640w, {{ image | image_url: width: 820, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 820w, {{ image | image_url: width: 920, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 920w"
-                sizes="104vw"
+                media="(max-width: 520px)"
+                srcset="{{ image | image_url: width: 640, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 640w, {{ image | image_url: width: 820, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 820w, {{ image | image_url: width: 1000, crop: 'region', crop_left: cl, crop_top: 0, crop_width: cw, crop_height: image.height }} 1000w"
+                sizes="100vw"
               >
             {%- endif -%}
             {%- if forloop.first -%}
@@ -260,10 +260,25 @@
   }
 
   @media screen and (max-width: 749px) {
+    /* The photo comes first with nothing over the headboard; the words sit below it */
     .vant-hm.vant-hh {
-      min-height: clamp(510px, 128vw, 640px);
-      justify-content: flex-end;
-      padding-block: 76px 34px;
+      --hh-photo: clamp(265px, 81vw, 420px);
+
+      display: block;
+      min-height: 0;
+      padding: 0;
+      background: #ede7df;
+      color: var(--hm-ink);
+    }
+
+    .vant-hh__media {
+      position: relative;
+      z-index: 0;
+      height: var(--hh-photo);
+    }
+
+    .vant-hh__slide {
+      z-index: 0;
     }
 
     .vant-hm .vant-hh__slide :is(img, svg) {
@@ -271,33 +286,58 @@
     }
 
     .vant-hh__media::after {
-      background: linear-gradient(0deg, #180f09f0, #180f09bf 42%, #180f099e 64%, transparent 88%);
+      display: none;
+    }
+
+    .vant-hh__copy {
+      padding: 23px var(--hm-pad) 27px;
     }
 
     .vant-hm .vant-hh__eyebrow {
-      margin-block-end: 12px;
-      letter-spacing: 0.08em;
+      margin-block-end: 11px;
+      font-size: 11px;
+      letter-spacing: 0.09em;
     }
 
     .vant-hm .vant-hm-h.vant-hh__h {
-      font-size: clamp(51px, 14vw, 82px);
+      font-size: clamp(34px, 10.7vw, 60px);
+      line-height: 1;
+    }
+
+    .vant-hm .vant-hm-h.vant-hh__h em {
+      display: inline;
     }
 
     .vant-hm .vant-hh__text {
-      max-width: 330px;
-      margin-block: 14px 19px;
-      font-size: 17px;
-      line-height: 1.38;
+      max-width: 34em;
+      margin-block: 12px 16px;
+      font-size: 16px;
+      line-height: 1.42;
     }
 
-    .vant-hh__actions .vant-hh__jump,
+    .vant-hh__actions {
+      gap: 8px 16px;
+    }
+
+    .vant-hh .vant-hh__actions .vant-hm-btn {
+      gap: 12px;
+      background: var(--hm-red);
+      color: #fff;
+    }
+
     .vant-hh__count {
       display: none;
     }
 
     .vant-hh__switch {
-      inset-block: 14px auto;
+      inset-block: calc(var(--hh-photo) - 54px) auto;
+      inset-inline-end: 10px;
       gap: 8px;
+    }
+
+    .vant-hm.vant-hh .vant-hh__copy a:focus-visible {
+      outline-color: var(--hm-ink);
+      box-shadow: 0 0 0 4px #ede7df;
     }
   }
 {% endstylesheet %}
@@ -316,7 +356,7 @@
     { "type": "url", "id": "button_link", "label": "Button link" },
     { "type": "collection", "id": "price_collection", "label": "Collection for the “from” price" },
     { "type": "text", "id": "button_fallback", "label": "Button label if there is no price", "default": "Shop headboards" },
-    { "type": "text", "id": "link_label", "label": "Second link label", "info": "Tablets and computers only." },
+    { "type": "text", "id": "link_label", "label": "Second link label" },
     { "type": "text", "id": "link", "label": "Second link", "info": "A page address, or #widths to jump down to the width comparison." },
     { "type": "header", "content": "Black Friday and Christmas" },
     { "type": "checkbox", "id": "hide_during_bf", "label": "Hide while the sale is on", "info": "The sale hero takes its place.", "default": true }
@@ -328,12 +368,12 @@
       "name": "Photo",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Photo", "info": "Wide, at least 2000px across." },
-        { "type": "image_picker", "id": "mobile_image", "label": "Phone photo", "info": "Optional, upright. Without one, phones show part of the main photo." },
+        { "type": "image_picker", "id": "mobile_image", "label": "Phone photo", "info": "Optional, a little wider than it is tall. Without one, phones show part of the main photo." },
         { "type": "text", "id": "alt", "label": "Describe the photo", "info": "Read aloud to blind visitors." },
         { "type": "header", "content": "Which part to keep in view" },
         { "type": "range", "id": "focus_x", "label": "Left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
         { "type": "range", "id": "focus_y", "label": "Top to bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
-        { "type": "range", "id": "mobile_focus_x", "label": "Left to right on phones", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "mobile_focus_x", "label": "Left to right on phones", "info": "Phones show the photo above the words.", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
         { "type": "checkbox", "id": "mirror", "label": "Mirror the photo", "info": "Use when the bed is on the left, behind the words.", "default": false }
       ]
     }

@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  A few fabrics to look at, with overlapping samples and a link that opens the swatch page with that colour ready to order.
+  A photo of the fabric rolls, a few fabrics to look at, a sample of the chosen one and a link that opens the swatch page with that colour ready to order.
   @example
   <!-- templates/index.json: choose swatch products in the section settings; the first is shown on top -->
 {% endcomment %}
@@ -30,6 +30,22 @@
       <a class="vant-hm-link" href="{{ first_url | escape }}" data-link>{{ parts[0] }}<span data-label>{{ first_name | escape }}</span>{{ parts[1] }}<span class="vant-hm-go" aria-hidden="true">→</span></a>
     {%- endif -%}
   </div>
+  <div class="vant-hb__visual">
+    {%- if s.image != blank -%}
+      {{- s.image | image_url: width: 1800 | image_tag: widths: '400, 600, 900, 1200, 1800', sizes: '(max-width: 749px) 100vw, 50vw', loading: 'lazy', alt: s.image_alt, class: 'vant-hb__photo' -}}
+    {%- else -%}
+      {%- assign rolls = 'vant-swatch-rolls.webp' | asset_url -%}
+      <img
+        class="vant-hb__photo"
+        src="{{ rolls }}&width=900"
+        srcset="{{ rolls }}&width=400 400w, {{ rolls }}&width=600 600w, {{ rolls }}&width=900 900w, {{ rolls }}&width=1200 1200w, {{ rolls }}&width=1800 1800w"
+        sizes="(max-width: 749px) 100vw, 50vw"
+        width="1800"
+        height="860"
+        loading="lazy"
+        alt="{{ s.image_alt | escape }}"
+      >
+    {%- endif -%}
   <div class="vant-hb__samples" aria-hidden="true">
     {%- assign shown = 0 -%}
     {%- for p in s.swatches -%}
@@ -46,9 +62,10 @@
         assign shown = shown | plus: 1
       -%}
       <div class="vant-hb__sample" data-sample data-place="{{ place }}">
-        {{- p.featured_image | image_url: width: 1100 | image_tag: widths: '300, 450, 700, 1100', sizes: '(max-width: 749px) 45vw, 28vw', loading: 'lazy', alt: '' -}}
+        {{- p.featured_image | image_url: width: 1100 | image_tag: widths: '150, 300, 450', sizes: '(max-width: 749px) 25vw, 12vw', loading: 'lazy', alt: '' -}}
       </div>
     {%- endfor -%}
+  </div>
   </div>
 </vant-home-fabric>
 <script type="module" src="{{ 'vant-home.js' | asset_url }}"></script>
@@ -57,7 +74,7 @@
   .vant-hm.vant-hb {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
+    align-items: stretch;
     padding-block: 0;
     padding-inline-end: 0;
     overflow: hidden;
@@ -66,6 +83,7 @@
   }
 
   .vant-hb__copy {
+    align-self: center;
     padding-block: 5.5vw;
     padding-inline-end: 4vw;
   }
@@ -111,18 +129,29 @@
     object-fit: cover;
   }
 
-  .vant-hb__samples {
+  .vant-hb__visual {
     position: relative;
-    aspect-ratio: 1.45;
-    max-width: 860px;
+    min-height: 460px;
   }
 
+  .vant-hm .vant-hb__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The chosen fabric, laid over the corner of the photo */
   .vant-hb__sample {
     position: absolute;
+    inset-block-end: 26px;
+    inset-inline-start: 26px;
     overflow: hidden;
-    width: 46%;
-    height: 73%;
-    box-shadow: 2px 6px 15px #261b123d;
+    width: clamp(84px, 11vw, 168px);
+    aspect-ratio: 0.8;
+    border: 5px solid #fff;
+    box-shadow: 0 5px 18px #261b1247;
   }
 
   /* Zoomed slightly so the zig-zag edge of the swatch photo stays out of sight */
@@ -133,34 +162,8 @@
     transform: scale(1.12);
   }
 
-  .vant-hb__sample[data-place='away'] {
+  .vant-hb__sample:not([data-place='front']) {
     display: none;
-  }
-
-  .vant-hb__sample[data-place='back'] {
-    inset-block-start: 11%;
-    inset-inline-start: 5%;
-    transform: rotate(-14deg);
-  }
-
-  .vant-hb__sample[data-place='middle'] {
-    z-index: 1;
-    inset-block-start: 14%;
-    inset-inline-start: 23%;
-    transform: rotate(-2deg);
-  }
-
-  .vant-hb__sample[data-place='front'] {
-    z-index: 2;
-    inset-block-start: 18%;
-    inset-inline-start: 39%;
-    transform: rotate(12deg);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .vant-hb__sample {
-      transition: transform 0.35s ease;
-    }
   }
 
   @media screen and (max-width: 749px) {
@@ -193,14 +196,17 @@
       aspect-ratio: 1;
     }
 
-    .vant-hb__samples {
-      aspect-ratio: 2;
-      width: 80%;
-      margin: 18px auto 0;
+    .vant-hb__visual {
+      min-height: 0;
+      margin-inline: calc(-1 * var(--hm-pad));
+      aspect-ratio: 1.75;
     }
 
     .vant-hb__sample {
-      height: 80%;
+      inset-block-end: 14px;
+      inset-inline-start: 5vw;
+      width: 76px;
+      border-width: 4px;
     }
   }
 {% endstylesheet %}
@@ -212,6 +218,8 @@
   "settings": [
     { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Which fabric feels right?" },
     { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Uses the fabric rolls photo if empty." },
+    { "type": "text", "id": "image_alt", "label": "Describe the photo", "default": "Rolls of upholstery fabric in blues, greys and neutrals" },
     { "type": "product_list", "id": "swatches", "label": "Fabrics to show", "info": "Choose swatch products. Drag to reorder: the first one is shown on top.", "limit": 6 },
     { "type": "text", "id": "link_label", "label": "Link label", "info": "[fabric] is replaced with the chosen fabric.", "default": "Order a [fabric] swatch" },
     { "type": "collection", "id": "collection", "label": "Swatch page" },

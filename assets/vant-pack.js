@@ -225,11 +225,14 @@
       const el = thumb(view);
       let caption = el.dataset.caption || '';
       if (view === 'pack') {
-        caption = `${label()} · ${caption}`;
+        caption = `${spoken()} · ${caption}`;
         setImage({ src: variant.img, natural: variant.w, alt: `Four ${data.panelWidth}cm upholstered panels in ${spoken()}` });
       } else if (view === 'fabric') {
-        caption = `${label()} close-up`;
+        caption = `${spoken()} close-up · Colour may vary on screen`;
         setImage({ src: variant.closeup, crop: true, alt: `${spoken()} fabric close-up`, cover: true });
+      } else if (view === 'room' && variant.room) {
+        caption = `Finish inspiration · ${spoken()}`;
+        setImage({ src: variant.room, natural: 1396, alt: `Bedroom with a low, two-row headboard in ${spoken()}`, cover: true });
       } else if (view === 'room') {
         setImage({ src: el.dataset.src, natural: Number(el.dataset.w), alt: el.dataset.alt || caption, cover: true });
       } else if (view === 'video') {
@@ -333,6 +336,8 @@
       els.swatchLink.href = `${data.swatchUrl}?colour=${encodeURIComponent(variant.swatchHandle || variant.key)}`;
 
       setThumb('pack', variant.img && sized(variant.img, 300));
+      const room = variant.room || thumb('room').dataset.src;
+      setThumb('room', room && sized(room, 300));
       setThumb('fabric', variant.closeup && sized(variant.closeup, 400, 300));
       root.style.setProperty('--pk-fabric', variant.closeup ? `url("${sized(variant.closeup, 400, 300)}")` : 'none');
       showView();
@@ -363,12 +368,12 @@
       els.qty.setAttribute('aria-invalid', String(short));
       for (const btn of $$('[data-vant-qty]')) btn.disabled = Number(btn.dataset.vantQty) < 0 ? qty <= 1 : qty >= data.maxBoxes;
       setText(els.total, total);
-      setText(els.totalText, `Total for ${boxWord(qty)} · ${panelWord(qty * PANELS_PER_BOX)}`);
+      setText(els.totalText, `${boxWord(qty)} · ${panelWord(qty * PANELS_PER_BOX)}`);
 
       els.stock.hidden = !short;
       setText(els.stock, short ? `${shortage()} Lower the quantity or choose another finish.` : '');
       els.add.disabled = out || short;
-      setText(els.addLabel, out ? 'Sold out' : short ? `Only ${boxWord(variant.stock)} available` : data.addLabel);
+      setText(els.addLabel, out ? 'Sold out' : short ? `Only ${boxWord(variant.stock)} available` : `${data.addLabel} — ${total}`);
       els.barAdd.disabled = out || short;
       setText(els.barLabel, out ? 'Sold out' : short ? `Only ${variant.stock} left` : data.addLabel);
       setText(els.barName, label());
@@ -489,6 +494,8 @@
       variant = next;
       chosen = true;
       missing = '';
+      // A new finish always starts on the exact product photo
+      view = 'pack';
       render({ finish: true });
       const stockLine = variant.stock < 1 ? 'sold out' : qty > variant.stock ? shortage() : totalLine();
       say(`${spoken()}, ${stockLine}`);

@@ -1,0 +1,26 @@
+{%- doc -%}
+  Address of the bedroom photo that shows a finish, or nothing when there is no checked photo.
+  A photo is used only when the variant's SKU code and its fabric and colour both match the list below, so the two
+  Ivory finishes can never be mixed up. Weave Moondust Grey and Bouclé Ivory stay off the list until their photos are confirmed.
+  To add one: save it as assets/vant-room-CODE.webp (1396 × 935px) and add CODE:fabric-and-colour here.
+
+  @param {string} sku - Variant SKU, e.g. "VNV304/2"
+  @param {string} fabric - Fabric as shown on the site, e.g. "Velvet"
+  @param {string} colour - Colour, e.g. "Navy"
+
+  @example
+  {% render 'vant-room-view', sku: variant.sku, fabric: 'Velvet', colour: variant.option2 %}
+{%- enddoc -%}
+{%- liquid
+  assign checked = 'VTP:velvet-sand-storm,VMG:velvet-smoke-grey,VDG:velvet-gothic-grey,VNV:velvet-navy,VDT:velvet-peacock-blue,VLG:velvet-platinum-grey,WNBL:weave-steel,WNBL:weave-steel-black,SGR:micro-suede-charcoal-grey,SBL:micro-suede-ocean-blue,LBR:vintage-faux-leather-saddle-brown' | split: ','
+  assign finish = fabric | append: ' ' | append: colour | handleize
+  assign code = sku | split: '304' | first | split: '364' | first
+  assign key = code | append: ':' | append: finish
+  for item in checked
+    if item == key
+      assign file = 'vant-room-' | append: code | append: '.webp' | downcase
+      echo file | asset_url
+      break
+    endif
+  endfor
+-%}

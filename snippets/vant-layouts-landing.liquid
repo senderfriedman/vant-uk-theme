@@ -16,6 +16,7 @@
   assign step_lines = s.landing_steps | newline_to_br | split: '<br />'
   assign promise_lines = s.landing_promises | newline_to_br | split: '<br />'
 -%}
+{% render 'vant-editorial-type' %}
 {%- capture steps -%}
   {%- for line in step_lines -%}
     {%- assign parts = line | split: '|' -%}
@@ -103,19 +104,29 @@
             }}
           </picture>
         {%- else -%}
-          {%- comment -%} Temporary development photo. Choose the final one in the section's Photo setting. {%- endcomment -%}
-          {%- assign photo_alt = s.landing_image_alt | default: 'Pale blue upholstered panels extending behind the bed and both bedside tables.' -%}
+          {%- liquid
+            assign photo_alt = s.landing_image_alt | default: 'Two rows of Velvet Sand Storm upholstered panels on the wall behind a bed, meeting at a centre seam.'
+            assign photo = 'vant-room-vtp.webp' | asset_url
+            assign photo_phone = 'vant-room-vtp-phone.webp' | asset_url
+          -%}
           <picture>
-            <source media="(max-width: 749px)" srcset="{{ 'vant-layouts-placeholder-phone.webp' | asset_url }}" width="1140" height="510">
+            <source
+              media="(max-width: 749px)"
+              srcset="{{ photo_phone }}&width=400 400w, {{ photo_phone }}&width=800 800w, {{ photo_phone }}&width=1170 1170w"
+              sizes="calc(100vw - 32px)"
+              width="1170"
+              height="536"
+            >
             <img
-              src="{{ 'vant-layouts-placeholder-1500.webp' | asset_url }}"
-              srcset="{{ 'vant-layouts-placeholder-900.webp' | asset_url }} 900w, {{ 'vant-layouts-placeholder-1500.webp' | asset_url }} 1520w"
-              sizes="(min-width: 1392px) 730px, 56vw"
-              width="1520"
-              height="950"
+              src="{{ photo }}&width=1396"
+              srcset="{{ photo }}&width=700 700w, {{ photo }}&width=1000 1000w, {{ photo }}&width=1396 1396w"
+              sizes="(min-width: 1392px) 760px, 56vw"
+              width="1396"
+              height="935"
               alt="{{ photo_alt | escape }}"
               loading="eager"
               fetchpriority="high"
+              style="--vant-ll-focus: 60% 42%;"
             >
           </picture>
         {%- endif -%}
@@ -229,7 +240,6 @@
           {%- for p in sorted -%}
             {%- liquid
               assign keys = ''
-              assign bed_width = nil
               for line in lines
                 assign parts = line | split: '|'
                 assign tag = parts[0] | strip
@@ -239,13 +249,6 @@
                 endunless
                 assign key = name | handleize
                 assign keys = keys | append: ' ' | append: key
-                for copy_line in copy_lines
-                  assign copy = copy_line | split: '|'
-                  assign copy_key = copy[0] | strip
-                  if copy_key == key and copy[3] != blank and bed_width == nil
-                    assign bed_width = copy[3] | strip | times: 1
-                  endif
-                endfor
               endfor
               assign keys = keys | strip
               assign key_list = keys | split: ' '
@@ -253,7 +256,6 @@
             <li class="vant-ll__item" data-keys="{{ keys }}" {% unless key_list contains default_key %}hidden{% endunless %}>
               {% render 'vant-layout-tile',
                 product: p,
-                bed_width: bed_width,
                 sizes: '(min-width: 1392px) 413px, (min-width: 990px) 30vw, 46vw'
               %}
             </li>
@@ -419,14 +421,14 @@
 
   .vant-ll__hero {
     display: grid;
-    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
-    background: #f5f3f1;
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    background: #f5f2ed;
   }
 
   .vant-ll__photo {
     order: 2;
     position: relative;
-    min-height: 420px;
+    min-height: 440px;
     overflow: hidden;
   }
 
@@ -483,16 +485,16 @@
     padding: 40px clamp(24px, 4vw, 56px);
   }
 
-  /* A darker brand red, so this small text meets AA contrast on the warm background */
   .vant-ll .vant-ll__eyebrow {
-    margin-bottom: 12px;
-    font-size: 13px;
-    color: #b52c26;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--vant-ll-ink);
   }
 
   .vant-ll__title {
-    font-size: clamp(34px, 3.5vw, 48px);
-    line-height: 1.1;
+    font-size: clamp(36px, 3.7vw, 54px);
+    line-height: 1.03;
     text-wrap: balance;
     overflow-wrap: break-word;
   }
@@ -578,7 +580,8 @@
   }
 
   .vant-section .vant-ll__choose-title {
-    font-size: clamp(26px, 2.6vw, 36px);
+    font-size: clamp(30px, 3.2vw, 46px);
+    line-height: 1.05;
   }
 
   .vant-ll__guide-button {
@@ -613,7 +616,7 @@
     min-width: 0;
     min-height: 64px;
     padding: 10px 14px;
-    border: 1px solid #9a9395;
+    border: 1px solid #a39b94;
     background: #fff;
     font: inherit;
     text-align: start;
@@ -627,11 +630,11 @@
     border-color: var(--vant-ll-ink);
   }
 
-  /* Selected: a heavier border and underline as well as a tint, so it does not rely on colour */
-  .vant-ll__tab[aria-selected='true'] {
-    border-color: var(--vant-ll-ink);
-    background: #f5f3f1;
-    box-shadow: inset 0 0 0 1px var(--vant-ll-ink), inset 0 -4px 0 #ef2e32;
+  .vant-ll__tab[aria-selected='true'],
+  .vant-ll__tab[aria-selected='true'] .vant-ll__tab-count {
+    border-color: #2d2926;
+    background: #2d2926;
+    color: #fff;
   }
 
   .vant-ll :is(button, a):focus-visible {
@@ -680,8 +683,8 @@
   .vant-ll__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-    margin: 18px 0;
+    gap: 34px 24px;
+    margin: 20px 0 26px;
     padding: 0;
     list-style: none;
   }
@@ -741,7 +744,7 @@
   @media screen and (max-width: 989px) {
     .vant-ll__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 26px 16px;
     }
   }
 
@@ -749,14 +752,12 @@
     /* The photo comes first and stays shallow, so the size choices are on the opening screen */
     .vant-ll__hero {
       display: block;
-      margin-inline: calc(-1 * var(--page-margin, 16px));
-      background: none;
     }
 
     .vant-ll__photo {
       min-height: 0;
-      aspect-ratio: 5 / 2;
-      max-height: 200px;
+      aspect-ratio: 2.2;
+      max-height: 300px;
       width: 100%;
     }
 
@@ -768,12 +769,12 @@
       display: flex;
       justify-content: flex-end;
       min-height: 40px;
-      padding: 6px var(--page-margin, 16px);
+      padding: 6px 18px;
       font-size: 13px;
     }
 
     .vant-ll__intro {
-      padding: 14px var(--page-margin, 16px) 0;
+      padding: 18px 18px 20px;
     }
 
     .vant-ll__look + .vant-ll__intro {
@@ -781,11 +782,12 @@
     }
 
     .vant-ll .vant-ll__eyebrow {
-      margin-bottom: 4px;
+      margin-bottom: 8px;
+      font-size: 11px;
     }
 
     .vant-ll__title {
-      font-size: 28px;
+      font-size: clamp(27px, 7.9vw, 42px);
     }
 
     .vant-ll__text {
@@ -801,9 +803,9 @@
     }
 
     .vant-ll__cta {
-      width: 100%;
+      min-width: 236px;
       min-height: 46px;
-      margin-top: 12px;
+      margin-top: 13px;
       padding-block: 10px;
     }
 
@@ -820,7 +822,7 @@
     }
 
     .vant-ll__choose {
-      padding-top: 14px;
+      padding-top: 18px;
       scroll-margin-top: calc(var(--header-height, 60px) - 2px);
     }
 
@@ -829,7 +831,7 @@
     }
 
     .vant-section .vant-ll__choose-title {
-      font-size: 22px;
+      font-size: clamp(25px, 7vw, 34px);
     }
 
     .vant-ll__tabs {
@@ -855,8 +857,8 @@
     }
 
     .vant-ll__grid {
-      gap: 10px;
-      margin: 14px 0;
+      gap: 22px 12px;
+      margin: 14px 0 20px;
     }
 
     .vant-ll__promises {

@@ -159,28 +159,32 @@
     const setThumbImage = (el, src) => {
       if (!el) return;
       el.hidden = !src;
-      if (!src || el.dataset.shown === src) return;
-      el.dataset.shown = src;
+      const pic = el.querySelector('[data-vant-thumb-pic]');
+      if (!src || pic.dataset.shown === src) return;
+      pic.dataset.shown = src;
       const img = document.createElement('img');
       img.alt = '';
       img.loading = 'lazy';
       img.src = src;
-      el.replaceChildren(img);
+      pic.replaceChildren(img);
     };
 
     const showView = () => {
       const active = thumb(view);
       if (!active || active.hidden) view = 'variant';
       const el = thumb(view);
-      const note = data.photoNote ? ` — ${data.photoNote}` : '';
+      const note = data.photoNote ? ` · ${data.photoNote}` : '';
       let caption = el.dataset.caption || '';
 
       if (view === 'variant') {
-        caption = `${label()}${note}`;
+        caption = `${spoken()}${note}`;
         setImage({ src: variant.img, natural: variant.w, alt: `${root.querySelector('.vant-lp__name').firstChild.textContent.trim()} headboard in ${spoken()}`, standard: variant.std });
       } else if (view === 'closeup') {
-        caption = `${label()} close-up`;
+        caption = `${spoken()} close-up · Colour may vary on screen`;
         setImage({ src: variant.closeup, height: true, alt: `${spoken()} fabric close-up`, cover: true });
+      } else if (view === 'room' && variant.room) {
+        caption = `Finish inspiration · ${spoken()} on a different layout`;
+        setImage({ src: variant.room, natural: 1396, alt: `Bedroom with a low, two-row headboard in ${spoken()}`, cover: true });
       } else if (view === 'room') {
         setImage({ src: el.dataset.src, natural: Number(el.dataset.w), alt: el.dataset.alt || caption, cover: true });
       } else if (view === 'pack') {
@@ -192,10 +196,9 @@
       }
 
       els.caption.textContent = caption;
-      els.tag.hidden = view !== 'room';
+      els.tag.hidden = view !== 'room' || Boolean(variant.room);
       if (els.zoomOpen) els.zoomOpen.hidden = view === 'video';
       for (const t of $$('[data-vant-thumb]')) {
-        t.classList.toggle('is-active', t === el);
         t.setAttribute('aria-pressed', String(t === el));
       }
     };
@@ -265,9 +268,12 @@
       els.swatchName.textContent = spoken();
       els.swatchLink.href = `${data.swatchUrl}?colour=${encodeURIComponent(variant.swatchHandle || variant.key)}`;
 
-      setThumbImage(thumb('variant'), variant.img && sized(variant.img, 200));
-      setThumbImage(thumb('closeup'), variant.closeup && sized(variant.closeup, 200, 150));
-      setThumbImage(thumb('pack'), variant.pack && sized(variant.pack, 200));
+      setThumbImage(thumb('variant'), variant.img && sized(variant.img, 300));
+      const general = thumb('room').dataset.src;
+      const room = variant.room || general;
+      setThumbImage(thumb('room'), room && sized(room, 300));
+      setThumbImage(thumb('closeup'), variant.closeup && sized(variant.closeup, 300, 225));
+      setThumbImage(thumb('pack'), variant.pack && sized(variant.pack, 300));
       showView();
 
       // Other sizes keep a finish the shopper picked, and say so when that size doesn't have it in stock
@@ -298,6 +304,8 @@
       if (!next) return;
       variant = next;
       chosen = true;
+      // A new finish always starts on the exact product photo
+      view = 'variant';
       render();
     };
 
