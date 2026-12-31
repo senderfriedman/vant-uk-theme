@@ -1,0 +1,58 @@
+{%- doc -%}
+  Lists ready-made layouts made from one panel width, as JSON, for the planner's cheaper-alternative line.
+  vant-pack.js only shows one when its SKU proves it is the same finish and number of boxes, it is in stock and it costs less.
+  SKUs are the pack SKU followed by the number of boxes, e.g. pack WNBL304, layout WNBL304/3.
+
+  @param {collection} collection - Ready-made layouts
+  @param {boolean} is_wide - True for 91cm panels, false for 76cm
+  @param {product[]} [exclude] - Layouts that must never be suggested
+
+  @example
+  {% render 'vant-pack-matches', collection: section.settings.layouts_collection, is_wide: false, exclude: section.settings.layouts_exclude %}
+{%- enddoc -%}
+{%- assign first = true -%}
+{%- for p in collection.products -%}
+  {%- liquid
+    assign skip = false
+    for x in exclude
+      if x.id == p.id
+        assign skip = true
+      endif
+    endfor
+    if skip
+      continue
+    endif
+    capture facts
+      render 'vant-layout-facts', product: p
+    endcapture
+    assign f = facts | strip | split: '|'
+    assign cols = f[8] | plus: 0
+    assign other = f[9] | plus: 0
+    if is_wide
+      assign cols = f[9] | plus: 0
+      assign other = f[8] | plus: 0
+    endif
+    assign rows = f[7] | plus: 0
+    if cols < 1 or other > 0 or rows < 1
+      continue
+    endif
+    assign name = f[2] | split: ' layout' | first
+  -%}
+  {%- unless first -%},{%- endunless -%}
+  {%- assign first = false -%}
+  {
+    "name": {{ name | json }},
+    "url": {{ p.url | json }},
+    "across": {{ cols }},
+    "high": {{ rows }},
+    "variants": [
+      {%- assign first_variant = true -%}
+      {%- for v in p.variants -%}
+        {%- if v.available == false or v.inventory_quantity < 1 or v.sku == blank -%}{%- continue -%}{%- endif -%}
+        {%- unless first_variant -%},{%- endunless -%}
+        {%- assign first_variant = false -%}
+        [{{ v.id }}, {{ v.sku | json }}, {{ v.price }}, {{ v.title | split: ' / ' | last | json }}]
+      {%- endfor -%}
+    ]
+  }
+{%- endfor -%}

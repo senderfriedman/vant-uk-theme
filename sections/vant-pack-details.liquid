@@ -1,0 +1,352 @@
+{%- comment -%}
+  Section contract.
+  Below the planner on the packs-of-four pages: promises, a link to ready-made layouts, "Fitting your panels" with
+  the fitting video and drop-down details, and one customer review.
+  @example
+  <!-- templates/product.pack.json, section "fitting". Drop-downs are blocks; [width] is the panel width in cm. -->
+{%- endcomment -%}
+{% render 'vant-home-base' %}
+{% render 'vant-video-dialog' %}
+{%- liquid
+  assign s = section.settings
+  assign width = product.title | split: ' - ' | last | downcase | split: 'x' | first | remove: 'cm' | strip
+  assign perks = s.perks | newline_to_br | split: '<br />'
+-%}
+<div class="vant-pd">
+  {%- if perks.size > 0 -%}
+    <div class="section section--page-width vant-pd__perks">
+      <ul role="list">
+        {%- for perk in perks -%}<li>{{ perk | strip | escape }}</li>{%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+
+  {%- if s.feature_heading != blank -%}
+    <div class="section section--page-width vant-section" style="--vant-pt: 72px; --vant-pb: 40px;">
+      <div class="vant-pd__feature">
+        <div class="vant-pd__photo">
+          {%- if s.feature_image != blank -%}
+            {{ s.feature_image | image_url: width: 1800 | image_tag: widths: '400, 600, 900, 1200, 1800', sizes: '(min-width: 1392px) 700px, (min-width: 750px) 55vw, calc(100vw - 32px)', loading: 'lazy', alt: s.feature_alt }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+        </div>
+        <div>
+          {%- if s.feature_eyebrow != blank -%}<p class="vant-pd__tag">{{ s.feature_eyebrow | escape }}</p>{%- endif -%}
+          <h2 class="vant-pd__h">{{ s.feature_heading | escape }}</h2>
+          {%- if s.feature_text != blank -%}<p class="vant-pd__text">{{ s.feature_text | escape }}</p>{%- endif -%}
+          {%- if s.feature_link_label != blank -%}<a class="vant-pd__link" href="{{ s.feature_link | default: '/collections/pre-configured-layouts' }}">{{ s.feature_link_label | escape }} <span aria-hidden="true">→</span></a>{%- endif -%}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="section section--page-width vant-section" style="--vant-pt: 40px; --vant-pb: 64px;">
+    <div class="vant-pd__fitting">
+      <div>
+        <h2 class="vant-pd__h">{{ s.fitting_heading | escape }}</h2>
+        <div class="vant-pd__film">
+          {%- if s.fitting_image != blank -%}
+            {{ s.fitting_image | image_url: width: 1600 | image_tag: widths: '400, 600, 900, 1200, 1600', sizes: '(min-width: 1392px) 600px, (min-width: 750px) 47vw, calc(100vw - 32px)', loading: 'lazy', alt: s.fitting_alt }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+          {%- if s.youtube_id != blank -%}
+            <button type="button" class="vant-pd__play" data-vant-video="{{ s.youtube_id | escape }}">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3v10l8-5z"/></svg>
+              <span>{{ s.play_label | escape }}</span>
+            </button>
+          {%- endif -%}
+        </div>
+        {%- if s.fitting_text != blank -%}<p class="vant-pd__text">{{ s.fitting_text | escape }}</p>{%- endif -%}
+        {%- if s.fitting_link_label != blank -%}<a class="vant-pd__link" href="{{ s.fitting_link | default: '/pages/fitting-guide' }}">{{ s.fitting_link_label | escape }} <span aria-hidden="true">→</span></a>{%- endif -%}
+      </div>
+      <div class="vant-pd__details">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign body = block.settings.text
+            if width == '91' and block.settings.text_91 != blank
+              assign body = block.settings.text_91
+            endif
+            assign body = body | replace: '[width]', width
+          -%}
+          {%- comment -%} vant-pdp__detail keeps the existing "detail opened" reporting in vant-clarity.js {%- endcomment -%}
+          <details class="vant-pd__detail vant-pdp__detail"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.title | escape }}</summary>
+            <div class="vant-rte">{{ body }}</div>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} The review only shows on the page of the product it was written about {%- endcomment -%}
+  {%- if s.quote != blank and s.quote_product != blank and s.quote_product.id == product.id -%}
+    <div class="section section--page-width vant-section" style="--vant-pt: 56px; --vant-pb: 56px; --vant-bg: #f5f2ed;">
+      <figure class="vant-pd__review">
+        <span class="vant-pd__stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+        <blockquote>“{{ s.quote | escape }}”</blockquote>
+        <figcaption>{{ s.quote_credit | escape }}</figcaption>
+        <a class="vant-pd__link" href="#judgeme_product_reviews">{{ s.quote_link_label | escape }} <span aria-hidden="true">↓</span></a>
+      </figure>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .vant-pd {
+    --pd-ink: #312c28;
+    --pd-soft: #645c55;
+    --pd-line: #d8d2cc;
+    --pd-serif: 'Vant Home Serif', 'Times New Roman', Times, serif;
+
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--pd-ink);
+  }
+
+  .vant-pd__perks {
+    border-bottom: 1px solid var(--pd-line);
+  }
+
+  .vant-pd__perks ul {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px 2vw;
+    margin: 0;
+    padding: 20px 0;
+    list-style: none;
+    font-size: 15px;
+  }
+
+  .vant-pd__feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5%;
+  }
+
+  .vant-pd__photo {
+    aspect-ratio: 1.65;
+    background: #f5f2ed;
+    overflow: hidden;
+  }
+
+  .vant-pd :is(.vant-pd__photo, .vant-pd__film) :is(img, svg.placeholder-svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vant-pd__tag {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #a32d27;
+  }
+
+  .vant-section .vant-pd__h {
+    font-family: var(--pd-serif);
+    font-weight: 400;
+    font-size: clamp(32px, 3vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -0.043em;
+    text-wrap: balance;
+    color: var(--pd-ink);
+  }
+
+  .vant-pd__text {
+    max-width: 440px;
+    margin: 16px 0 10px;
+    color: inherit;
+  }
+
+  .vant-pd__link {
+    display: inline-block;
+    padding-block: 10px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  .vant-pd__fitting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 6%;
+    align-items: start;
+  }
+
+  .vant-pd__film {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin-top: 18px;
+    background: #f5f2ed;
+    overflow: hidden;
+  }
+
+  .vant-pd__play {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-start: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    max-width: calc(100% - 28px);
+    padding: 8px 16px;
+    border: 0;
+    background: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: start;
+    color: var(--pd-ink);
+    cursor: pointer;
+  }
+
+  .vant-pd :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--pd-ink);
+    outline-offset: 2px;
+  }
+
+  .vant-pd__details {
+    border-bottom: 1px solid var(--pd-line);
+  }
+
+  .vant-pd__detail {
+    border-top: 1px solid var(--pd-line);
+  }
+
+  .vant-pd__detail summary {
+    position: relative;
+    padding-block: 15px;
+    padding-inline: 0 34px;
+    font-size: 19px;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .vant-pd__detail summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .vant-pd__detail summary::after {
+    content: '+';
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 4px;
+  }
+
+  .vant-pd__detail[open] summary::after {
+    content: '−';
+  }
+
+  .vant-pd__detail .vant-rte {
+    padding-bottom: 18px;
+    color: var(--pd-ink);
+  }
+
+  .vant-pd__detail .vant-rte a {
+    text-underline-offset: 4px;
+  }
+
+  .vant-pd__review {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .vant-pd__stars {
+    letter-spacing: 3px;
+    color: #c62629;
+  }
+
+  .vant-pd__review blockquote {
+    margin: 14px 0 16px;
+    padding: 0;
+    border: 0;
+    font-family: var(--pd-serif);
+    font-style: italic;
+    font-size: clamp(23px, 2.1vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--pd-ink);
+  }
+
+  /* The furniture cards below use the shared section; on this page its heading follows the serif */
+  body:has(.vant-pd) .vant-fm-cards h2 {
+    font-family: 'Vant Home Serif', 'Times New Roman', Times, serif;
+    font-weight: 400;
+    font-size: clamp(32px, 3vw, 46px);
+    letter-spacing: -0.043em;
+    color: #312c28;
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-pd__perks ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .vant-pd__feature,
+    .vant-pd__fitting {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .vant-pd__detail summary {
+      font-size: 18px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Vänt pack details",
+  "tag": "section",
+  "settings": [
+    { "type": "textarea", "id": "perks", "label": "Promises, one per line", "default": "Free GB delivery\nFixings included\n14-day returns\n1-year warranty" },
+    { "type": "header", "content": "Ready-made layouts" },
+    { "type": "image_picker", "id": "feature_image", "label": "Photo" },
+    { "type": "text", "id": "feature_alt", "label": "Describe the photo" },
+    { "type": "text", "id": "feature_eyebrow", "label": "Small label", "default": "Ready-made layouts" },
+    { "type": "text", "id": "feature_heading", "label": "Heading", "default": "Prefer to start with a bed size?" },
+    { "type": "textarea", "id": "feature_text", "label": "Text", "default": "Pick a headboard you like and choose your fabric. We’ve worked out the number of panels for you." },
+    { "type": "text", "id": "feature_link_label", "label": "Link label", "default": "Browse ready-made headboards" },
+    { "type": "url", "id": "feature_link", "label": "Link" },
+    { "type": "header", "content": "Fitting" },
+    { "type": "text", "id": "fitting_heading", "label": "Heading", "default": "Fitting your panels" },
+    { "type": "image_picker", "id": "fitting_image", "label": "Photo" },
+    { "type": "text", "id": "fitting_alt", "label": "Describe the photo" },
+    { "type": "text", "id": "youtube_id", "label": "YouTube video ID" },
+    { "type": "text", "id": "play_label", "label": "Video button", "default": "Watch the fitting video (1 min)" },
+    { "type": "text", "id": "fitting_text", "label": "Text", "default": "The brackets attach to your wall, so you can keep your bed." },
+    { "type": "text", "id": "fitting_link_label", "label": "Link label", "default": "Read the fitting guide" },
+    { "type": "url", "id": "fitting_link", "label": "Link" },
+    { "type": "header", "content": "Customer review" },
+    { "type": "textarea", "id": "quote", "label": "Review", "info": "Use the customer’s own words." },
+    { "type": "text", "id": "quote_credit", "label": "Name and product" },
+    { "type": "product", "id": "quote_product", "label": "Product it was written about", "info": "The review only shows on this product’s page." },
+    { "type": "text", "id": "quote_link_label", "label": "Link label", "default": "Read customer reviews" }
+  ],
+  "blocks": [
+    {
+      "type": "detail",
+      "name": "Detail (drop-down)",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Dimensions" },
+        { "type": "richtext", "id": "text", "label": "Text", "info": "[width] is the panel width in cm." },
+        { "type": "richtext", "id": "text_91", "label": "Text on the 91cm page", "info": "Leave empty to use the same text." },
+        { "type": "checkbox", "id": "open", "label": "Start open", "default": false }
+      ]
+    }
+  ]
+}
+{% endschema %}

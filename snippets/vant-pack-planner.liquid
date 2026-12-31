@@ -1,0 +1,417 @@
+{%- doc -%}
+  "Plan your headboard" on the packs-of-four pages: a wall illustration, size choices, the boxes needed and "Use X boxes".
+  It holds no basket form and no quantity of its own. assets/vant-pack.js runs it.
+
+  @param {string} uid - Section ID, to keep element IDs unique
+  @param {object} s - Section settings from vant-pack-product
+  @param {string} panel_width - Panel width in cm
+  @param {string} panel_height - Panel height in cm
+  @param {string} finish - Chosen finish, e.g. "Bouclé · Ivory"
+  @param {number} price - Price of one box, in pence
+
+  @example
+  {% render 'vant-pack-planner', uid: section.id, s: section.settings, panel_width: '76', panel_height: '30', finish: 'Bouclé · Ivory', price: 16900 %}
+{%- enddoc -%}
+{%- liquid
+  assign plain_finish = finish | replace: ' · ', ' '
+  assign wide = panel_width | times: 3
+  assign tall = panel_height | times: 4
+  assign ratio = wide | times: 1.0 | divided_by: tall
+  assign note = s.plan_note | replace: '[finish]', plain_finish
+  assign start_price = price | times: 3 | money_without_trailing_zeros
+-%}
+<section
+  class="section section--page-width vant-section vant-plan"
+  id="plan-{{ uid }}"
+  aria-labelledby="plan-title-{{ uid }}"
+  data-vant-plan
+  style="--vant-pt: 56px; --vant-pb: 56px; --vant-bg: #f5f2ed;"
+>
+  <div>
+    <div class="vant-plan__head">
+      <h2 id="plan-title-{{ uid }}" tabindex="-1" data-vant-plan-title>{{ s.plan_heading | escape }}</h2>
+      {%- if s.plan_text != blank -%}<p>{{ s.plan_text | escape }}</p>{%- endif -%}
+    </div>
+    <div class="vant-plan__body">
+      <figure class="vant-plan__scene">
+        <div class="vant-plan__wall" role="img" aria-label="3 panels across and 4 high in {{ plain_finish }}, about {{ wide }} by {{ tall }}cm" data-vant-wall>
+          <div class="vant-plan__board" style="--ratio: {{ ratio }}; --across: 3;" data-vant-board>
+            <span class="vant-plan__rule vant-plan__rule--across" data-vant-rule-across>≈ {{ wide }}cm</span>
+            <span class="vant-plan__rule vant-plan__rule--high" data-vant-rule-high>≈ {{ tall }}cm</span>
+            <div class="vant-plan__panels" data-vant-panels>{% for i in (1..12) %}<i></i>{% endfor %}</div>
+          </div>
+        </div>
+        <figcaption data-vant-plan-note data-text="{{ s.plan_note | escape }}">{{ note | escape }}</figcaption>
+      </figure>
+
+      <div>
+        <p class="vant-plan__finish"><span data-vant-plan-finish>{{ panel_width }}cm · {{ plain_finish }}</span> <a href="#finish-{{ uid }}" data-vant-change aria-label="Change the panel width or finish">Change</a></p>
+
+        <p class="vant-pk__label" id="across-{{ uid }}">Panels across</p>
+        <div class="vant-plan__nums" role="group" aria-labelledby="across-{{ uid }}">
+          {%- for i in (1..5) -%}
+            <button type="button" data-vant-across="{{ i }}" aria-pressed="{% if i == 3 %}true{% else %}false{% endif %}">{{ i }}</button>
+          {%- endfor -%}
+        </div>
+        <p class="vant-pk__label" id="high-{{ uid }}">Panels high</p>
+        <div class="vant-plan__nums" role="group" aria-labelledby="high-{{ uid }}">
+          {%- assign rows = '2,4,6' | split: ',' -%}
+          {%- if s.allow_eight -%}{%- assign rows = '2,4,6,8' | split: ',' -%}{%- endif -%}
+          {%- for i in rows -%}
+            <button type="button" data-vant-high="{{ i }}" aria-pressed="{% if i == '4' %}true{% else %}false{% endif %}">{{ i }}</button>
+          {%- endfor -%}
+        </div>
+
+        <div class="vant-plan__result">
+          <p class="vant-plan__sum"><strong data-vant-plan-boxes>3 boxes · 12 panels</strong> <strong data-vant-plan-price>{{ start_price }}</strong></p>
+          <p class="vant-plan__size" data-vant-plan-size>About {{ wide }} × {{ tall }}cm</p>
+          <dl class="vant-plan__counts">
+            <div><dt>Panels used</dt><dd data-vant-count="used">12</dd></div>
+            <div><dt>Boxes needed</dt><dd data-vant-count="boxes">3</dd></div>
+            <div><dt>Panels delivered</dt><dd data-vant-count="delivered">12</dd></div>
+            <div><dt>Spare panels</dt><dd data-vant-count="spare">None</dd></div>
+          </dl>
+          <p class="vant-plan__spare" data-vant-plan-spare hidden></p>
+          <p class="vant-pk__stock" id="plan-stock-{{ uid }}" data-vant-plan-stock hidden></p>
+        </div>
+
+        <button type="button" class="button vant-pk__add vant-plan__use" aria-describedby="plan-stock-{{ uid }}" data-vant-use>Use 3 boxes</button>
+        <p class="vant-plan__next" data-vant-plan-next>This sets your quantity. You can check it before adding to your basket.</p>
+        <p class="vant-plan__match" data-vant-match hidden><span data-vant-match-text></span> <a href="#" data-vant-match-link></a></p>
+        {%- if s.plan_help != blank -%}
+          <p class="vant-plan__help">{{ s.plan_help | escape }}
+            {%- if s.plan_phone != blank %} <a href="tel:{{ s.plan_phone | remove: ' ' }}">{{ s.plan_phone | escape }}</a>{%- endif -%}
+            {%- if s.plan_email != blank %}{% if s.plan_phone != blank %} or{% endif %} <a href="mailto:{{ s.plan_email }}">{{ s.plan_email | escape }}</a>{%- endif -%}
+          </p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .vant-plan {
+    scroll-margin-top: 70px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--pk-ink);
+  }
+
+  .vant-plan__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 30px;
+    margin-bottom: 28px;
+  }
+
+  .vant-section .vant-plan__head h2 {
+    font-family: var(--pk-serif);
+    font-weight: 400;
+    font-size: clamp(32px, 3.5vw, 54px);
+    line-height: 1.04;
+    letter-spacing: -0.043em;
+    color: var(--pk-ink);
+  }
+
+  .vant-plan__head h2:focus {
+    outline: none;
+  }
+
+  .vant-plan__head p {
+    margin: 0;
+    color: var(--pk-soft);
+  }
+
+  .vant-plan__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+    column-gap: 6%;
+    align-items: start;
+  }
+
+  .vant-plan__scene {
+    margin: 0;
+  }
+
+  .vant-plan__scene figcaption {
+    margin: 11px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--pk-soft);
+  }
+
+  .vant-plan__wall {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.44;
+    background: linear-gradient(106deg, rgb(255 255 255 / 0.27), transparent 56%), linear-gradient(#ddd5ca 88%, #c3bbae 88.3%, #efeae3 89%, #e7e1d9 92%, #958779 92.3%, #c9b9a7 93%, #dccfc0);
+    overflow: hidden;
+  }
+
+  /* Drawn to scale: as wide as the wall allows, without growing past the space above the skirting board */
+  .vant-plan__board {
+    position: relative;
+    width: min(74cqw, 62cqh * var(--ratio));
+    aspect-ratio: var(--ratio);
+    transform: translateY(2%);
+  }
+
+  .vant-plan__panels {
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    height: 100%;
+    box-shadow: 4px 8px 10px rgb(73 61 48 / 0.25);
+  }
+
+  .vant-plan__panels i {
+    border-radius: 3px;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.13), rgb(0 0 0 / 0.07)), var(--pk-fabric) center / 150%, #d8d2cc;
+    box-shadow: inset 0 2px 3px rgb(255 255 255 / 0.45), inset 0 -3px 4px rgb(0 0 0 / 0.2), inset 2px 0 3px rgb(255 255 255 / 0.27), inset -2px 0 3px rgb(0 0 0 / 0.2), 0 0 0 1px rgb(0 0 0 / 0.27);
+  }
+
+  .vant-plan__rule {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--pk-ink);
+  }
+
+  .vant-plan__rule::before,
+  .vant-plan__rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #50463d;
+  }
+
+  .vant-plan__rule--across {
+    inset-inline: 0;
+    bottom: calc(100% + 9px);
+    /* Keeps the label whole when the headboard is one panel wide */
+    min-width: max-content;
+  }
+
+  .vant-plan__rule--high {
+    inset-block: 0;
+    inset-inline-start: calc(100% + 9px);
+    writing-mode: vertical-rl;
+  }
+
+  .vant-plan__rule--high::before,
+  .vant-plan__rule--high::after {
+    width: 1px;
+    height: auto;
+  }
+
+  .vant-plan__finish {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 8px;
+  }
+
+  .vant-plan__finish a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .vant-plan__nums {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .vant-plan__nums button {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    padding: 0;
+    border: 1px solid #a39b94;
+    background: #fff;
+    font: inherit;
+    font-size: 18px;
+    color: var(--pk-ink);
+    cursor: pointer;
+  }
+
+  .vant-plan__nums button:hover {
+    border-color: var(--pk-ink);
+  }
+
+  .vant-plan__nums button[aria-pressed='true'] {
+    border-color: var(--pk-ink);
+    background: var(--pk-ink);
+    color: #fff;
+  }
+
+  .vant-plan__result {
+    margin-top: 20px;
+    padding-block: 15px;
+    border-block: 1px solid #cfc5bb;
+  }
+
+  .vant-plan__result p {
+    margin: 0;
+  }
+
+  .vant-plan__result .vant-plan__sum {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .vant-plan__sum strong {
+    font-size: 21px;
+    font-weight: 500;
+  }
+
+  .vant-plan__size {
+    font-size: 15px;
+    color: var(--pk-soft);
+  }
+
+  .vant-plan__counts {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .vant-plan__counts dt {
+    color: var(--pk-soft);
+  }
+
+  .vant-plan__counts dd {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .vant-plan__result .vant-plan__spare,
+  .vant-plan__result .vant-pk__stock {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
+  .vant-plan__result .vant-plan__spare {
+    color: #7d381b;
+  }
+
+  .vant-plan__next {
+    margin: 8px 0 0;
+    font-size: 14px;
+    text-align: center;
+    color: var(--pk-soft);
+  }
+
+  .vant-plan__match {
+    margin: 16px 0 0;
+    font-size: 15px;
+  }
+
+  .vant-plan__match a {
+    display: inline-block;
+    padding-block: 3px;
+    font-weight: 500;
+  }
+
+  .vant-plan__help {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--pk-soft);
+  }
+
+  .vant-plan :is(.vant-plan__match, .vant-plan__help) a {
+    color: var(--pk-ink);
+    text-underline-offset: 4px;
+  }
+
+  .vant-plan__help a {
+    display: inline-block;
+    padding-block: 3px;
+  }
+
+  @media screen and (min-width: 750px) and (max-width: 1060px) {
+    .vant-plan__body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 4%;
+    }
+
+    .vant-plan__counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .vant-plan__head {
+      margin-bottom: 17px;
+    }
+
+    .vant-plan__body {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+
+    .vant-plan__wall {
+      aspect-ratio: 1.56;
+    }
+
+    .vant-plan__scene figcaption {
+      margin-top: 7px;
+      font-size: 13px;
+    }
+
+    .vant-plan__rule {
+      font-size: 12px;
+    }
+
+    .vant-plan__rule--across {
+      bottom: calc(100% + 4px);
+    }
+
+    .vant-plan__rule--high {
+      inset-inline-start: calc(100% + 4px);
+    }
+
+    .vant-plan__result {
+      margin-top: 14px;
+      padding-block: 12px;
+    }
+
+    .vant-plan__sum strong {
+      font-size: 18px;
+    }
+
+    .vant-plan__counts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 12px;
+    }
+
+    .vant-plan__counts > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vant-plan__counts dd {
+      font-size: 15px;
+    }
+  }
+{% endstylesheet %}
