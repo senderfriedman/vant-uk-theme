@@ -399,6 +399,9 @@
                 assign th = sp.title | handleize
                 if th == want_a or th == want_b
                   assign dot = sp.featured_image | default: dot
+                  if v.id == current.id
+                    assign current_swatch = sp.handle
+                  endif
                   break
                 endif
               endfor
@@ -420,18 +423,29 @@
         <p class="visually-hidden" role="status" data-vant-status></p>
       </div>
 
+      {%- comment -%}
+        Without JavaScript this form replaces the one below, so only one variant ID is ever sent.
+        A sold-out link starts on "Choose a finish", and the browser asks for a choice before it submits.
+      {%- endcomment -%}
+      <noscript>
+        <style>.vant-lp__choose, .vant-lp__zoom, .vant-lp__guide-link, .vant-lp__thumbs, .vant-lp__form[data-vant-form] { display: none; }</style>
+        <form method="post" action="{{ routes.cart_add_url }}" class="vant-lp__form">
+          <input type="hidden" name="quantity" value="1">
+          <label class="vant-lp__label" for="vant-lp-select-{{ uid }}">Fabric and colour</label>
+          <select class="vant-lp__select" id="vant-lp-select-{{ uid }}" name="id" required>
+            {%- unless current.available -%}
+              <option value="" selected>Choose a finish: {{ current.title | escape }} is sold out</option>
+            {%- endunless -%}
+            {%- for v in product.variants -%}
+              <option value="{{ v.id }}"{% if v.available and v.id == current.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} (sold out){% endunless %}</option>
+            {%- endfor -%}
+          </select>
+          <button type="submit" class="button vant-lp__add"{% unless product.available %} disabled{% endunless %}>{% if product.available %}{{ s.add_label | escape }} — {{ current_price }}{% else %}Sold out{% endif %}</button>
+        </form>
+      </noscript>
       <form method="post" action="{{ routes.cart_add_url }}" class="vant-lp__form" data-vant-form>
         <input type="hidden" name="id" value="{{ current.id }}" data-vant-id>
         <input type="hidden" name="quantity" value="1">
-        <noscript>
-          <style>.vant-lp__choose, .vant-lp__zoom, .vant-lp__guide-link, .vant-lp__thumbs { display: none; }</style>
-          <label class="vant-lp__label" for="vant-lp-select-{{ uid }}">Fabric and colour</label>
-          <select class="vant-lp__select" id="vant-lp-select-{{ uid }}" name="id">
-            {%- for v in product.variants -%}
-              <option value="{{ v.id }}"{% if v.id == current.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} (sold out){% endunless %}</option>
-            {%- endfor -%}
-          </select>
-        </noscript>
         <button type="submit" class="button vant-lp__add" data-vant-add{% unless current.available %} disabled{% endunless %}>
           <span data-vant-add-label>{% if current.available %}{{ s.add_label | escape }} — {{ current_price }}{% else %}Sold out{% endif %}</span>
         </button>
@@ -440,7 +454,7 @@
 
       <div class="vant-lp__sample">
         <button type="button" class="vant-lp__sample-add" data-vant-swatch-add hidden>{{ s.swatch_add_label | escape }}</button>
-        <a class="vant-lp__sample-add" href="{{ swatch_url }}" data-vant-swatch-link>{{ s.swatch_link_label | escape }}</a>
+        <a class="vant-lp__sample-add" href="{{ swatch_url }}{% if current_swatch != blank %}?colour={{ current_swatch }}{% endif %}" data-vant-swatch-link>{{ s.swatch_link_label | escape }}</a>
         <p role="status" class="vant-lp__sample-done"><span data-vant-swatch-added hidden><span data-vant-swatch-name></span> {{ s.swatch_added_text | escape }} <a href="{{ routes.cart_url }}">View basket</a></span></p>
         {%- if s.swatch_note != blank -%}<p class="vant-lp__sample-note">{{ s.swatch_note | escape }}</p>{%- endif -%}
       </div>

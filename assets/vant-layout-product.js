@@ -358,7 +358,12 @@
 
     els.swatchAdd.addEventListener('click', () => {
       const id = variant.swatchVariant;
-      if (!id || !window.VantCart) return;
+      if (!id) return;
+      if (!window.VantCart) {
+        // Basket script didn't load: go to the swatch page, opened on this finish
+        if (!busy) window.location.assign(els.swatchLink.href);
+        return;
+      }
       once(els.swatchAdd, async () => {
         // A swatch shouldn't cover the page: keep the basket drawer closed for this one add.
         // The drawer reads this attribute while the add event is sent, which happens straight away.
