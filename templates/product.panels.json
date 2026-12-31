@@ -56,7 +56,7 @@
         "intro_wide": "Measure your wall before you order.",
         "price_note": "for the complete layout",
         "includes_text": "[panels] upholstered panels, brackets and fixings included.",
-        "includes_text_check": "Installed layout of [panels] upholstered panels. Brackets and fixings are included.",
+        "includes_text_check": "[panels] upholstered panels to install, supplied in [boxes] boxes of 4 with [spare] spare. Brackets and fixings included.",
         "height_note": "Measure your wall first. [name] needs [height]cm of clear height from where the bottom row starts. Allow for skirting boards, coving and room to fit the panels.",
         "add_label": "Add to basket",
         "swatch_add_label": "Add a free swatch",
@@ -76,7 +76,7 @@
           "vant-panel-pack-of-4-panels-39-x-46"
         ],
         "companion_caption": "Delivered in boxes of 4 panels",
-        "companion_caption_check": "The panels up close",
+        "companion_caption_check": "Delivered in boxes of 4 panels",
         "gallery_video": "shopify://files/videos/vant-simplemount-animation.mp4",
         "gallery_video_caption": "Patented SimpleMount fixing · secure aluminium wall brackets",
         "padding_top": 8,

@@ -1,6 +1,6 @@
 {%- doc -%}
   Fills a layout's own details into shared wording, so one setting works for every ready-made layout.
-  Tokens: [name] [size] [width] [height] [rows] [arrangement] [panels] [side] [bed] [bedfit] [kit]
+  Tokens: [name] [size] [width] [height] [rows] [arrangement] [panels] [side] [bed] [bedfit] [kit] [boxes] [supplied] [spare]
   Prints the text unescaped: escape the result unless it comes from a rich text setting.
   @param {string} text - Wording with tokens
   @param {string} facts - Output of the vant-layout-facts snippet
@@ -28,11 +28,15 @@
   endcase
   assign bedfit = p[0] | append: bedfit
 
+  assign b76 = f[5] | times: 1
+  assign b91 = f[6] | times: 1
+  assign boxes = b76 | plus: b91
+  assign supplied = boxes | times: 4
+  assign spare = supplied | minus: f[4]
+
   assign kit = ''
   if text contains '[kit]'
-    if p[6] == 'ok'
-      assign b76 = f[5] | times: 1
-      assign b91 = f[6] | times: 1
+    if boxes > 0
       if b76 > 0
         assign box_word = ' boxes'
         if b76 == 1
@@ -50,6 +54,9 @@
         endif
         assign kit = kit | append: b91 | append: box_word | append: ' of 91cm panels. Each box has 4 panels, 6 aluminium brackets and 12 screws.'
       endif
+      if spare > 0
+        assign kit = kit | append: ' That is ' | append: supplied | append: ' panels in total: ' | append: f[4] | append: ' to install and ' | append: spare | append: ' spare.'
+      endif
     else
       assign panel_width = ''
       if f[8] == '0'
@@ -61,5 +68,5 @@
     endif
   endif
 
-  echo text | replace: '[name]', p[0] | replace: '[size]', size | replace: '[width]', f[0] | replace: '[height]', f[1] | replace: '[rows]', p[8] | replace: '[arrangement]', p[7] | replace: '[panels]', f[4] | replace: '[side]', p[9] | replace: '[bedfit]', bedfit | replace: '[bed]', bed | replace: '[kit]', kit
+  echo text | replace: '[name]', p[0] | replace: '[size]', size | replace: '[width]', f[0] | replace: '[height]', f[1] | replace: '[rows]', p[8] | replace: '[arrangement]', p[7] | replace: '[panels]', f[4] | replace: '[side]', p[9] | replace: '[bedfit]', bedfit | replace: '[bed]', bed | replace: '[kit]', kit | replace: '[boxes]', boxes | replace: '[supplied]', supplied | replace: '[spare]', spare
 -%}
