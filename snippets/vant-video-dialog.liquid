@@ -103,6 +103,11 @@
     cursor: pointer;
   }
 
+  /* Browsers size captions from the film's height, which is too small to read on a phone */
+  .vant-video-dialog video::cue {
+    font-size: max(14px, 1em);
+  }
+
   .vant-video-dialog__close:focus-visible {
     outline: 2px solid #fff;
     outline-offset: -4px;
