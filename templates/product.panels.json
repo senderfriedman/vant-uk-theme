@@ -75,8 +75,10 @@
         "room_tag": "Room inspiration",
         "room_caption_larger": "Room inspiration in Bouclé Ivory, with more panels than [name]",
         "room_caption": "Room inspiration in Bouclé Ivory. The arrangement may differ from [name]",
-        "companion_product": "vant-panel-pack-of-4-panels-30-x-46",
-        "companion_product_91": "vant-panel-pack-of-4-panels-39-x-46",
+        "companion_products": [
+          "vant-panel-pack-of-4-panels-30-x-46",
+          "vant-panel-pack-of-4-panels-39-x-46"
+        ],
         "companion_caption": "Delivered in boxes of 4 panels",
         "companion_caption_check": "The panels up close",
         "gallery_video": "shopify://files/videos/vant-simplemount-animation.mp4",
