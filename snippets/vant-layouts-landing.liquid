@@ -27,6 +27,28 @@
     {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
+{%- comment -%} Optional link to the layout in the photo. Empty unless it is switched on and the product can be bought. {%- endcomment -%}
+{%- capture look -%}
+  {%- assign look_product = s.landing_look_product -%}
+  {%- if s.landing_look_show and look_product != blank and look_product.available -%}
+    {%- liquid
+      capture look_facts
+        render 'vant-layout-facts', product: look_product
+      endcapture
+      assign look_parts = look_facts | split: '|'
+      assign look_name = look_parts[2] | remove: ' layout' | remove_first: 'The ' | strip | default: look_product.title
+      assign look_prices = look_product.variants | where: 'available' | map: 'price' | uniq | sort
+      assign look_price = look_prices | first | default: look_product.price_min | money_without_trailing_zeros | strip_html
+      if look_prices.size > 1
+        assign look_price = 'from ' | append: look_price
+      endif
+    -%}
+    <a class="vant-ll__look" href="{{ look_product.url }}">
+      <span>{% if s.landing_look_label != blank %}{{ s.landing_look_label | escape }} — {% endif %}{{ look_name | escape }}, {{ look_price }}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  {%- endif -%}
+{%- endcapture -%}
 <div
   class="section section--page-width vant-section vant-ll"
   style="--vant-pt: {{ s.padding_top }}px; --vant-pb: {{ s.padding_bottom }}px;"
@@ -98,6 +120,7 @@
           </picture>
         {%- endif -%}
       </div>
+      {%- if look != blank -%}{{ look }}{%- endif -%}
       <div class="vant-ll__intro">
         {%- if s.landing_eyebrow != blank -%}<p class="vant-eyebrow vant-ll__eyebrow">{{ s.landing_eyebrow | escape }}</p>{%- endif -%}
         <h1 class="vant-hl vant-ll__title">{{ s.landing_heading | default: source.title }}</h1>
@@ -417,6 +440,43 @@
     object-position: var(--vant-ll-focus, 50% 50%);
   }
 
+  /* Shares the photo's column, so switching it on does not make the opening area taller */
+  .vant-ll__look {
+    order: 3;
+    grid-column: 2;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 16px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--vant-ll-ink);
+    text-decoration: none;
+  }
+
+  .vant-ll__look span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .vant-ll__look:hover span:first-child {
+    text-decoration-thickness: 2px;
+  }
+
+  .vant-ll__hero:has(.vant-ll__look) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .vant-ll__hero:has(.vant-ll__look) .vant-ll__intro {
+    grid-row: 1 / span 2;
+  }
+
   .vant-ll__intro {
     align-self: center;
     min-width: 0;
@@ -704,8 +764,20 @@
       object-position: var(--vant-ll-focus-phone, 50% 50%);
     }
 
+    .vant-ll__look {
+      display: flex;
+      justify-content: flex-end;
+      min-height: 40px;
+      padding: 6px var(--page-margin, 16px);
+      font-size: 13px;
+    }
+
     .vant-ll__intro {
       padding: 14px var(--page-margin, 16px) 0;
+    }
+
+    .vant-ll__look + .vant-ll__intro {
+      padding-top: 2px;
     }
 
     .vant-ll .vant-ll__eyebrow {
