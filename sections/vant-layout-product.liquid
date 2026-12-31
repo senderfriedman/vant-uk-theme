@@ -129,9 +129,9 @@
   comment
     Which pack photo to show: 91cm packs for layouts made only of 91cm panels
   endcomment
-  assign pack = s.companion_product
-  if f[8] == '0' and s.companion_product_91 != blank
-    assign pack = s.companion_product_91
+  assign pack = s.companion_products[0]
+  if f[8] == '0' and s.companion_products[1] != blank
+    assign pack = s.companion_products[1]
   endif
   assign pack_caption = s.companion_caption
   if p[6] != 'ok'
@@ -1393,8 +1393,7 @@
     { "type": "text", "id": "room_tag", "label": "Label on the room photo", "default": "Room inspiration" },
     { "type": "text", "id": "room_caption_larger", "label": "Room photo caption, smaller layouts", "default": "Room inspiration in Bouclé Ivory, with more panels than [name]" },
     { "type": "text", "id": "room_caption", "label": "Room photo caption, larger layouts", "default": "Room inspiration in Bouclé Ivory. The arrangement may differ from [name]" },
-    { "type": "product", "id": "companion_product", "label": "Pack photo from this product", "info": "Shown in the chosen finish. Hidden when that finish has no match." },
-    { "type": "product", "id": "companion_product_91", "label": "Pack photo, layouts with only 91cm panels" },
+    { "type": "product_list", "id": "companion_products", "label": "Pack photos from these products", "limit": 2, "info": "First the 76cm pack, then the 91cm pack for layouts with only 91cm panels. Shown in the chosen finish, and hidden when that finish has no match." },
     { "type": "text", "id": "companion_caption", "label": "Pack photo caption", "default": "Delivered in boxes of 4 panels" },
     { "type": "text", "id": "companion_caption_check", "label": "Pack photo caption, packing not confirmed", "default": "The panels up close" },
     { "type": "video", "id": "gallery_video", "label": "Video" },
