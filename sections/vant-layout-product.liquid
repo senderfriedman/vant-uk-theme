@@ -247,7 +247,7 @@
         <li><a href="{{ routes.root_url }}">Home</a></li>
         <li><a href="{{ layouts_url }}">{{ s.crumb_label | escape }}</a></li>
         {%- if p[2] != blank -%}
-          <li><a href="{{ layouts_url }}?bed={{ p[1] }}">{{ p[2] | escape }}</a></li>
+          <li><a href="{{ layouts_url }}?bed={{ p[1] }}">{% if is_wall %}{{ s.wall_group_label | default: p[2] | escape }}{% else %}{{ p[2] | escape }}{% endif %}</a></li>
         {%- endif -%}
       </ol>
     </nav>
@@ -1363,6 +1363,7 @@
     { "type": "header", "content": "Breadcrumb" },
     { "type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true },
     { "type": "text", "id": "crumb_label", "label": "Layouts page name", "default": "Ready-made layouts" },
+    { "type": "text", "id": "wall_group_label", "label": "Name for the By Wall Size group", "default": "By Wall Size" },
     { "type": "collection", "id": "layouts_collection", "label": "Layouts collection", "info": "Used for the breadcrumb and the other sizes in the size guide." },
     { "type": "header", "content": "Heading and introduction" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Wall-mounted upholstered headboard", "info": "The layout name is added in front." },
