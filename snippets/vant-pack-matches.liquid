@@ -37,6 +37,10 @@
       continue
     endif
     assign name = f[2] | split: ' layout' | first
+    assign the = name | slice: 0, 4
+    if the == 'The '
+      assign name = name | remove_first: 'The '
+    endif
   -%}
   {%- unless first -%},{%- endunless -%}
   {%- assign first = false -%}
